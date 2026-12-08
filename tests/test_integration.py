@@ -12,6 +12,7 @@ from src.corporate import adm_integrated_model as adm
 from src.corporate.adm_step6_validation import permitted_validation
 from src.integration.adm_rate_adapter import RateEvidenceError, run_adm_with_dgs10
 from src.integration.baseline import run_committed_baseline
+from src.integration.decision_recommendations import final_decision_record
 from src.integration.dgs10_evidence import DGS10Evidence, evidence_from_frame
 from src.integration.integration_engine import integrate
 from src.integration.hypothetical_scenario import run_hypothetical_dgs10_scenario
@@ -80,6 +81,14 @@ class CapstoneIntegrationTests(unittest.TestCase):
         self.assertEqual(scenario["hypothetical_endowment_metrics"]["weights"], baseline_before["endowment"]["weights"])
         self.assertEqual(scenario["hypothetical_governance_decision"], "ELIGIBLE FOR COMMITTEE REVIEW")
         self.assertEqual(scenario["actual_financial_implementation_decision"], "DO NOT AUTHORIZE REBALANCE")
+
+    def test_final_student_recommendation_cannot_override_deterministic_controls(self):
+        decision = final_decision_record(run_committed_baseline())
+        self.assertEqual(decision["financial_action"], "DEFER FINANCIAL IMPLEMENTATION")
+        self.assertEqual(decision["system_use_disposition"], "REVISE FOR LIMITED HUMAN-SUPERVISED ANALYTICAL USE")
+        self.assertEqual(decision["deterministic_governance"], "COMMITTEE REVIEW REQUIRED")
+        self.assertEqual(decision["deterministic_implementation"], "DO NOT AUTHORIZE REBALANCE")
+        self.assertFalse(decision["implementation_authorized"])
 
 
 if __name__ == "__main__":

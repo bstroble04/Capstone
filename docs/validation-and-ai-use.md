@@ -215,6 +215,12 @@ The locked DGS10 prediction was verified in commit `7f218ebb766c3966087d1871b6e4
 
 The completed scenario evidence is [locked_changed_input_dgs10_20261208T192624Z.json](../outputs/locked_changed_input_dgs10_20261208T192624Z.json). It is a tracked hypothetical sensitivity artifact, not scenario-specific AI approval or verified historical evidence.
 
+## Phase 5 final financial and system-use recommendations
+
+The student’s final [decision memo](decision-memo.md) records **DEFER FINANCIAL IMPLEMENTATION** and **REVISE FOR LIMITED HUMAN-SUPERVISED ANALYTICAL USE**, with the conditions and reversal triggers supplied by the student. The memo does not authorize rebalancing, alter the verified baseline, change the approved limited AI evidence-review scope, or convert any mandate evidence from `UNVERIFIED` to verified. The Streamlit committee-decision tab displays these recommendations alongside the controlling deterministic `COMMITTEE REVIEW REQUIRED` and `DO NOT AUTHORIZE REBALANCE` states. The student's original reference to 48 tests is preserved as historical wording; Phase 5 adds the deterministic recommendation-control regression and reports the current suite result separately.
+
+Phase 5B executed `python -m unittest discover -s tests -v` successfully with **49 tests passed**, completed the relevant Python compilation checks successfully, and verified the decision-memo local links. No live AI request or cold-run testing occurred.
+
 The guard requires JSON with evidence assessment, tensions, risks, unsupported assumptions, missing evidence, conditions, reversal triggers, limitations, classifications, and valid stable evidence IDs. It rejects unknown IDs, malformed output, numerical claims in free text, unauthorized rebalance language, claims that ADM represents the ETF portfolio, guarantee language, negative-stock-price language, mixed mandate evidence labeled wholly verified, and omission of essential limitations.
 
 The guard is not a truth oracle. It cannot prove every qualitative statement is supported, detect every paraphrase of an unsafe conclusion, assess source quality beyond the supplied packet, or replace student/committee review. Verified numerical values are rendered from deterministic evidence rather than trusted from AI text.

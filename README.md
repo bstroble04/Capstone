@@ -44,6 +44,10 @@ To reproduce the saved scenario without a network or AI request:
 python scripts\execute_locked_changed_input.py --prediction-commit 7f218ebb766c3966087d1871b6e4dd37507fd7dd --scenario-rate 4.75
 ```
 
+## Final committee recommendations
+
+The student’s final [decision memo](docs/decision-memo.md) recommends **DEFER FINANCIAL IMPLEMENTATION** and **REVISE FOR LIMITED HUMAN-SUPERVISED ANALYTICAL USE**. These recommendations remain subordinate to deterministic controls: the verified baseline is `COMMITTEE REVIEW REQUIRED` and `DO NOT AUTHORIZE REBALANCE`; four mandate requirements remain unverified. The Streamlit **Integrated Committee Decision** tab displays the recommendations, conditions for reconsideration, reversal triggers, and the controlling deterministic state.
+
 To regenerate the committed machine-readable baseline without contacting any API:
 
 ```powershell

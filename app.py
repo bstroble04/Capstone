@@ -7,6 +7,7 @@ import pandas as pd
 import streamlit as st
 
 from src.integration.baseline import load_committed_evidence, run_committed_baseline
+from src.integration.decision_recommendations import final_decision_record
 from src.integration.dgs10_evidence import retrieve_and_snapshot
 from src.ai.committee_review import api_configuration_status, build_evidence_packet, build_prompt, generate_committee_review
 from src.ai.output_guard import committee_packet_complete, validate_committee_review
@@ -178,7 +179,7 @@ with tabs[3]:
         st.code(build_prompt(packet), language="text")
 
 with tabs[4]:
-    st.subheader("Deterministic committee evidence and gates")
+    st.subheader("Committee decision: deterministic gates and final student recommendations")
     st.dataframe(pd.DataFrame([
         {"Area": "ADM corporate valuation", "Current deterministic state": baseline["deterministic_decision_gates"]["corporate"], "Boundary": "Rate-dependent DCF is available; it remains corporate-specific."},
         {"Area": "Endowment allocation", "Current deterministic state": baseline["deterministic_decision_gates"]["endowment"], "Boundary": "Governance review and unverified mandate evidence prevent authorization."},
@@ -193,9 +194,16 @@ with tabs[4]:
         st.warning("Limited AI evidence review is approved; the overall committee packet remains incomplete and deterministic controls remain unchanged.")
     else:
         st.error("Committee packet incomplete: no accepted AI review." if not committee_packet_complete(ai_guard, pending_student_approval) else "AI review is guard-accepted; human review remains required.")
-    st.error("No human-approved financial action or system-use disposition has been entered in Phase 2.")
-    st.write("Future human-approved action: **[not yet provided]**")
-    st.write("Future system-use disposition: **[not yet provided]**")
+    decision = final_decision_record(baseline)
+    st.subheader("Final student recommendations")
+    st.write("Financial action: **" + decision["financial_action"] + "**")
+    st.write("System-use disposition: **" + decision["system_use_disposition"] + "**")
+    st.warning("These are student recommendations, not implementation authorization. The deterministic implementation state remains **" + decision["deterministic_implementation"] + "**.")
+    st.write("Conditions for reconsideration:")
+    st.dataframe(pd.DataFrame({"Condition": decision["conditions_for_reconsideration"]}), hide_index=True, width="stretch")
+    st.write("Reversal triggers:")
+    st.dataframe(pd.DataFrame({"Trigger": decision["reversal_triggers"]}), hide_index=True, width="stretch")
+    st.caption("Full rationale: docs/decision-memo.md. " + decision["scope"])
     st.caption(baseline["deterministic_decision_gates"]["boundary"])
 
 with tabs[5]:
