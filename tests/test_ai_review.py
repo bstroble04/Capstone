@@ -141,4 +141,4 @@ class GuardTests(unittest.TestCase):
             source.write_text("source", encoding="utf-8")
             import hashlib
             record = {"source_artifact": "outputs/ai_review/source.json", "source_artifact_sha256": hashlib.sha256(source.read_bytes()).hexdigest()}
-        self.assertTrue(verify_source_artifact(root, record)["verified"])
+            self.assertTrue(verify_source_artifact(root, record)["verified"])

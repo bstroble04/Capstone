@@ -34,6 +34,16 @@ This includes retained Project 2 regression tests, retained Project 1 permitted 
 
 Saved artifacts under `outputs/ai_review/` preserve the three live Purdue GenAI Studio interactions, their guard outcomes, revalidations, and the separately labeled finalized corrected review. The Streamlit **Generative AI Evidence Review** tab loads and revalidates saved artifacts; it displays correction history and limited approval status without treating either as financial implementation authority. See [AI validation and use record](docs/validation-and-ai-use.md).
 
+## Locked Changed-Input Experiment
+
+The completed DGS10 sensitivity is recorded in [locked-changed-input-record.md](docs/locked-changed-input-record.md) and its [executed JSON artifact](outputs/locked_changed_input_dgs10_20261208T192624Z.json). Launch the app normally and open **Locked Changed-Input Experiment** to inspect the read-only comparison. The changed DGS10 rate is hypothetical; it does not replace the committed ALFRED snapshot, validate a new AI review, or authorize implementation.
+
+To reproduce the saved scenario without a network or AI request:
+
+```powershell
+python scripts\execute_locked_changed_input.py --prediction-commit 7f218ebb766c3966087d1871b6e4dd37507fd7dd --scenario-rate 4.75
+```
+
 To regenerate the committed machine-readable baseline without contacting any API:
 
 ```powershell

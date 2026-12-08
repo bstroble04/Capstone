@@ -209,6 +209,12 @@ The Streamlit saved-artifact workflow verifies a repository-relative source path
 
 Phase 3H executed `python -m unittest discover -s tests -v` successfully with **47 tests passed** and completed compilation checks successfully. The source-path verification test demonstrates fresh-clone portability for repository-relative artifact lineage. The finalized artifact retains the former absolute path only as historical before-text in its change log; its active `source_artifact` field is repository-relative and hash-verified.
 
+## Phase 4 Locked Changed-Input execution
+
+The locked DGS10 prediction was verified in commit `7f218ebb766c3966087d1871b6e4dd37507fd7dd` before the hypothetical scenario executed. The actual execution evidence is `outputs/locked_changed_input_dgs10_20261208T192624Z.json`; the post-execution comparison and limitations are recorded in [Locked Changed-Input Record](locked-changed-input-record.md). The scenario did not make an AI request or alter the verified financial baseline.
+
+The completed scenario evidence is [locked_changed_input_dgs10_20261208T192624Z.json](../outputs/locked_changed_input_dgs10_20261208T192624Z.json). It is a tracked hypothetical sensitivity artifact, not scenario-specific AI approval or verified historical evidence.
+
 The guard requires JSON with evidence assessment, tensions, risks, unsupported assumptions, missing evidence, conditions, reversal triggers, limitations, classifications, and valid stable evidence IDs. It rejects unknown IDs, malformed output, numerical claims in free text, unauthorized rebalance language, claims that ADM represents the ETF portfolio, guarantee language, negative-stock-price language, mixed mandate evidence labeled wholly verified, and omission of essential limitations.
 
 The guard is not a truth oracle. It cannot prove every qualitative statement is supported, detect every paraphrase of an unsafe conclusion, assess source quality beyond the supplied packet, or replace student/committee review. Verified numerical values are rendered from deterministic evidence rather than trusted from AI text.

@@ -9,3 +9,4 @@ outputs/ai_*.json
 *.log
 outputs/*.json
 !outputs/.gitkeep
+!outputs/locked_changed_input_dgs10_20261208T192624Z.json

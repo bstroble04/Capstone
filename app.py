@@ -64,6 +64,7 @@ tabs = st.tabs([
     "3. Scholarship Endowment",
     "4. Generative AI Evidence Review",
     "5. Integrated Committee Decision",
+    "6. Locked Changed-Input Experiment",
 ])
 
 with tabs[0]:
@@ -196,3 +197,27 @@ with tabs[4]:
     st.write("Future human-approved action: **[not yet provided]**")
     st.write("Future system-use disposition: **[not yet provided]**")
     st.caption(baseline["deterministic_decision_gates"]["boundary"])
+
+with tabs[5]:
+    st.subheader("Locked Changed-Input Experiment")
+    scenario_files = sorted(ROOT.glob("outputs/locked_changed_input_dgs10_*.json"), reverse=True)
+    if not scenario_files:
+        st.warning("No executed locked changed-input artifact is available.")
+    else:
+        scenario_record = json.loads(scenario_files[0].read_text(encoding="utf-8"))
+        scenario = scenario_record["scenario"]
+        scenario_adm = scenario["hypothetical_adm"]
+        scenario_endowment = scenario["hypothetical_endowment_metrics"]
+        st.warning("Hypothetical sensitivity only. It does not replace verified ALFRED evidence or authorize implementation.")
+        st.caption(f"Artifact: {scenario_files[0].relative_to(ROOT)} | Executed: {scenario_record['executed_at_utc']}")
+        comparison = pd.DataFrame([
+            {"Measure": "DGS10", "Verified baseline": f"{scenario['verified_baseline']['evidence']['value_percent']:.2f}%", "Hypothetical": f"{scenario['scenario_assumptions']['scenario_rate_percent']:.2f}%"},
+            {"Measure": "ADM WACC", "Verified baseline": percent(scenario['verified_baseline']['adm_integrated_capstone']['wacc']), "Hypothetical": percent(scenario_adm['wacc'])},
+            {"Measure": "ADM enterprise value", "Verified baseline": money(scenario['verified_baseline']['adm_integrated_capstone']['enterprise_value']), "Hypothetical": money(scenario_adm['dcf']['enterprise_value'])},
+            {"Measure": "Endowment net return", "Verified baseline": percent(scenario['verified_baseline']['endowment']['expected_return_net']), "Hypothetical": percent(scenario_endowment['expected_return_net'])},
+            {"Measure": "Endowment volatility", "Verified baseline": percent(scenario['verified_baseline']['endowment']['annualized_volatility']), "Hypothetical": percent(scenario_endowment['annualized_volatility'])},
+        ])
+        st.dataframe(comparison, hide_index=True, width="stretch")
+        st.write("Hypothetical governance result: **" + scenario["hypothetical_governance_decision"] + "**")
+        st.write("Actual financial implementation status: **" + scenario["actual_financial_implementation_decision"] + "**")
+        st.dataframe(pd.DataFrame([{"ETF": ticker, "Hypothetical weight": percent(weight)} for ticker, weight in scenario_endowment["weights"].items()]), hide_index=True, width="stretch")

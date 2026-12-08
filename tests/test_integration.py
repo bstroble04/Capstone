@@ -14,6 +14,7 @@ from src.integration.adm_rate_adapter import RateEvidenceError, run_adm_with_dgs
 from src.integration.baseline import run_committed_baseline
 from src.integration.dgs10_evidence import DGS10Evidence, evidence_from_frame
 from src.integration.integration_engine import integrate
+from src.integration.hypothetical_scenario import run_hypothetical_dgs10_scenario
 
 
 ROOT = Path(__file__).parents[1]
@@ -66,6 +67,19 @@ class CapstoneIntegrationTests(unittest.TestCase):
         self.assertEqual(baseline["evidence"]["value_percent"], 5.10)
         self.assertEqual(baseline["endowment"]["weights"], {"BIL": 0.70, "IEF": 0.0, "AGG": 0.0, "VTI": 0.20, "VXUS": 0.10})
         self.assertTrue(all(item["pass"] for item in baseline["adm_integrated_capstone"]["financial_statement_validation"].values()))
+
+    def test_hypothetical_dgs10_sensitivity_uses_real_adm_engine_and_preserves_baseline(self):
+        baseline_before = run_committed_baseline()
+        scenario = run_hypothetical_dgs10_scenario(4.75)
+        baseline_after = run_committed_baseline()
+        self.assertEqual(baseline_before, baseline_after)
+        self.assertAlmostEqual(scenario["hypothetical_adm"]["capm"]["risk_free_rate_decimal"], 0.0475)
+        self.assertLess(scenario["hypothetical_adm"]["wacc"], baseline_before["adm_integrated_capstone"]["wacc"])
+        self.assertGreater(scenario["hypothetical_adm"]["dcf"]["enterprise_value"], baseline_before["adm_integrated_capstone"]["enterprise_value"])
+        self.assertTrue(all(item["pass"] for item in scenario["hypothetical_adm"]["financial_statement_validation"].values()))
+        self.assertEqual(scenario["hypothetical_endowment_metrics"]["weights"], baseline_before["endowment"]["weights"])
+        self.assertEqual(scenario["hypothetical_governance_decision"], "ELIGIBLE FOR COMMITTEE REVIEW")
+        self.assertEqual(scenario["actual_financial_implementation_decision"], "DO NOT AUTHORIZE REBALANCE")
 
 
 if __name__ == "__main__":
