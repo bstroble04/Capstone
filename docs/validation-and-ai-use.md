@@ -82,8 +82,6 @@ I would modify the AI claim because the AI correctly recognized that ADM's cost-
 
 **Resulting workflow correction:** The prompt and guard explicitly state the separate DGS10 purposes and flag governance-to-ADM-refresh conflation for human review. No financial calculation or assumption was changed.
 
-## Guard behavior and limitations
-
 ## Phase 3D revised actual baseline review
 
 One authorized revised Purdue GenAI Studio request was made on **2026-12-08T16:12:15.544727+00:00** using `gpt-oss:120b` and the `vllm` backend. It used the existing October 16, 2026 deterministic evidence packet and did not alter calculations, allocations, or governance thresholds. The complete, unmodified interaction is preserved in `outputs/ai_review/revised_review_20261208T161215Z.json`, including the exact prompt, evidence packet, raw response, parsed response when available, backend, guard result, and a `PENDING` human-review status.
@@ -102,7 +100,7 @@ Remaining issues are material. The response included raw percentages, dates, dol
 
 ### Streamlit artifact handling
 
-The Streamlit evidence-review tab now lists saved review artifacts and can load one without an API call. It revalidates the raw response against the artifact's saved evidence packet before displaying it, marks a rejected or missing review as incomplete, and states that human review remains pending. An accepted guard result still cannot override deterministic financial/governance controls or become human approval.
+The Streamlit **AI Evidence Review** tab now lists saved review artifacts and can load one without an API call. It revalidates the raw response against the artifact's saved evidence packet before displaying it, marks a rejected or missing review as incomplete, and states that human review remains pending. An accepted guard result still cannot override deterministic financial/governance controls or become human approval.
 
 Phase 3D verification executed `python -m unittest discover -s tests -v` successfully with **36 tests passed**, including the saved-artifact loader test, and completed `python -m py_compile app.py src/ai/committee_review.py src/ai/output_guard.py src/ai/review_artifact.py scripts/execute_revised_ai_review.py` successfully. The deterministic baseline remained DGS10 5.10%, integrated ADM WACC 6.97792254%, enterprise value $6,810.28 million, endowment net expected return 6.05469301%, `COMMITTEE REVIEW REQUIRED`, and `DO NOT AUTHORIZE REBALANCE`.
 
@@ -217,13 +215,15 @@ The completed scenario evidence is [locked_changed_input_dgs10_20261208T192624Z.
 
 ## Phase 5 final financial and system-use recommendations
 
-The student’s final [decision memo](decision-memo.md) records **DEFER FINANCIAL IMPLEMENTATION** and **REVISE FOR LIMITED HUMAN-SUPERVISED ANALYTICAL USE**, with the conditions and reversal triggers supplied by the student. The memo does not authorize rebalancing, alter the verified baseline, change the approved limited AI evidence-review scope, or convert any mandate evidence from `UNVERIFIED` to verified. The Streamlit committee-decision tab displays these recommendations alongside the controlling deterministic `COMMITTEE REVIEW REQUIRED` and `DO NOT AUTHORIZE REBALANCE` states. The student's original reference to 48 tests is preserved as historical wording; Phase 5 adds the deterministic recommendation-control regression and reports the current suite result separately.
+The student’s final [decision memo](decision-memo.md) records **DEFER FINANCIAL IMPLEMENTATION** and **REVISE FOR LIMITED HUMAN-SUPERVISED ANALYTICAL USE**, with the conditions and reversal triggers supplied by the student. The memo does not authorize rebalancing, alter the verified baseline, change the approved limited AI evidence-review scope, or convert any mandate evidence from `UNVERIFIED` to verified. The Streamlit **Committee Decision** tab displays these recommendations alongside the controlling deterministic `COMMITTEE REVIEW REQUIRED` and `DO NOT AUTHORIZE REBALANCE` states. The student's original reference to 48 tests is preserved as historical wording; Phase 5 adds the deterministic recommendation-control regression and reports the current suite result separately.
 
 Phase 5B executed `python -m unittest discover -s tests -v` successfully with **49 tests passed**, completed the relevant Python compilation checks successfully, and verified the decision-memo local links. No live AI request or cold-run testing occurred.
 
 ## Phase 6B saved-review presentation safeguards
 
 For the committed deterministic baseline, the Streamlit application now attempts to load the finalized corrected review without credentials only when all of the following are true: it is the finalized correction type, has `APPROVED_FOR_LIMITED_EVIDENCE_REVIEW` status, has a canonical evidence packet matching the active baseline, has a verified repository-relative source hash, and passes the existing output guard again. This does not contact the live API, accept mismatched evidence, make the overall committee packet complete, or override deterministic governance and implementation controls. Repository-relative source verification accepts only an exact hash or an otherwise identical LF/CRLF-normalized artifact, which supports fresh Windows clones without accepting other content changes. Phase 6B added matching-review, mismatched-review, newline-normalization, and full Streamlit rendering regression coverage; the full suite passed with **53 tests**.
+
+## Guard behavior and limitations
 
 The guard requires JSON with evidence assessment, tensions, risks, unsupported assumptions, missing evidence, conditions, reversal triggers, limitations, classifications, and valid stable evidence IDs. It rejects unknown IDs, malformed output, numerical claims in free text, unauthorized rebalance language, claims that ADM represents the ETF portfolio, guarantee language, negative-stock-price language, mixed mandate evidence labeled wholly verified, and omission of essential limitations.
 
@@ -233,7 +233,7 @@ The guard is not a truth oracle. It cannot prove every qualitative statement is 
 
 If the API is unavailable, open the exact evidence-grounded prompt in the app, obtain an actual external AI response, and paste its JSON into **Manual AI response JSON**. Record the actual tool/model, interaction date, and fallback reason. The same guard runs, and the response is labeled `manual_supplied`; no mock response is silently substituted.
 
-## Human AI challenge record — complete only after personal review
+## Completed Human AI Challenge Record
 
 | Field | Completed student record |
 |---|---|
@@ -249,3 +249,13 @@ If the API is unavailable, open the exact evidence-grounded prompt in the app, o
 The negative modeled per-share residual is an enterprise-to-equity bridge result: Project 1's DCF enterprise value plus included cash/securities is below its defined debt and other claims. It is a diagnostic that the selected forecast/bridge assumptions do not support a positive common-equity residual. It is not a literal negative stock price, and the Capstone does not change the original bridge policy.
 
 Endowment modeled return feasibility remains distinct from implementation authorization. Existing liquidity, issuer, underlying-derivative, and turnover evidence gaps remain UNVERIFIED, and the DGS10 governance review gate remains separate.
+
+## Final-status summary
+
+The three preserved live Purdue GenAI Studio responses—the baseline, revised, and final reviews—were all rejected by their applicable safeguards. A separately labeled corrected artifact, not an unmodified live response, passed the guard and is approved only for limited evidence review. That approval does not authorize financial implementation or override `COMMITTEE REVIEW REQUIRED`, `DO NOT AUTHORIZE REBALANCE`, or the four `UNVERIFIED` mandate requirements.
+
+## Snapshot and active-review integrity controls
+
+The committed DGS10 loader now verifies the companion vintage CSV against the evidence JSON's recorded SHA-256, permitting only exact bytes or LF/CRLF newline normalization. It reconstructs the selected observation, value, decision-date cutoff, vintage date, units, and governance result before enabling rate-dependent ADM valuation. Missing, altered, inconsistent, or corrupted evidence is quarantined: ADM's rate-dependent valuation is withheld and endowment implementation remains unauthorized. The digest verifies integrity relative to the committed record; it does not independently authenticate the external ALFRED source or remove the date-level, non-intraday limitation.
+
+The application clears saved-artifact state before a new live request or manual validation. A manually selected artifact can establish active limited AI evidence-review readiness only when it is the finalized correction, has the recorded limited student approval, canonically matches the active deterministic baseline, verifies repository-relative source lineage, and passes the guard again. Rejected, pending, mismatched, historical, or manually supplied responses remain inspectable but cannot inherit a prior approval, complete the overall committee packet, or authorize financial implementation.

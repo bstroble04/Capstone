@@ -11,7 +11,7 @@ from src.integration.decision_recommendations import final_decision_record
 from src.integration.dgs10_evidence import retrieve_and_snapshot
 from src.ai.committee_review import api_configuration_status, build_evidence_packet, build_prompt, generate_committee_review
 from src.ai.output_guard import committee_packet_complete, validate_committee_review
-from src.ai.review_artifact import CORRECTION_RECORD_TYPES, load_approved_review_for_baseline, load_review_artifact, verify_source_artifact
+from src.ai.review_artifact import CORRECTION_RECORD_TYPES, evaluate_saved_review_for_baseline, load_approved_review_for_baseline, load_review_artifact, verify_source_artifact
 
 
 ROOT = Path(__file__).parent
@@ -24,6 +24,15 @@ def percent(value: float | None) -> str:
 
 def money(value: float | None) -> str:
     return "—" if value is None else f"${value:,.1f}m"
+
+
+def clear_active_ai_review_state() -> None:
+    """Prevent a new or failed review from inheriting earlier saved approval."""
+    for key in (
+        "ai_response", "ai_guard", "loaded_ai_artifact", "loaded_correction",
+        "pending_student_approval", "active_ai_evidence_review", "ai_readiness_reason",
+    ):
+        st.session_state.pop(key, None)
 
 
 @st.cache_data(show_spinner=False)
@@ -76,6 +85,8 @@ if "ai_autoload_attempted" not in st.session_state:
         st.session_state["loaded_ai_artifact"] = str(approved_saved_review["path"].relative_to(ROOT))
         st.session_state["loaded_correction"] = approved_record
         st.session_state["pending_student_approval"] = False
+        st.session_state["active_ai_evidence_review"] = True
+        st.session_state["ai_readiness_reason"] = "finalized approved correction matches the active baseline"
 
 tabs = st.tabs([
     "1. Shared Rate Evidence",
@@ -182,6 +193,7 @@ with tabs[2]:
     for requirement in unverified_requirements:
         st.write("- " + requirement)
     st.caption("BIL is a Treasury bill ETF, not literal cash. Historical modeled returns are not guarantees of future returns.")
+    st.caption("This annualized historical return and volatility analysis does not independently establish ten-year scholarship-spending sustainability.")
     st.warning(f"Governance status: {evidence['governance_decision']}. Modeled return feasibility is not implementation authorization; UNVERIFIED required evidence remains unresolved.")
 
 with tabs[3]:
@@ -194,21 +206,24 @@ with tabs[3]:
     saved_artifacts = sorted(saved_folder.glob("*.json"), reverse=True) if saved_folder.exists() else []
     selected_artifact = st.selectbox("Saved AI review artifact", [""] + [str(path.relative_to(ROOT)) for path in saved_artifacts], format_func=lambda value: value or "Select a saved artifact")
     if st.button("Load saved AI review artifact", disabled=not selected_artifact):
+        clear_active_ai_review_state()
         try:
             saved_record = load_review_artifact(ROOT / selected_artifact)
-            saved_packet = saved_record["evidence_packet"]
             is_correction = saved_record.get("record_type") in CORRECTION_RECORD_TYPES
             response_key = "finalized_corrected_response" if saved_record.get("record_type") == "finalized_corrected_ai_review_not_live_api" else "human_corrected_response"
             saved_response = ({"source": saved_record["record_type"], "raw_response": saved_record[response_key], "student_approval_status": saved_record["student_approval_status"], "source_artifact": saved_record["source_artifact"]} if is_correction else saved_record["api_response"])
-            saved_raw = saved_response.get("raw_response")
+            evaluation = evaluate_saved_review_for_baseline(ROOT, saved_record, baseline)
             st.session_state["ai_response"] = saved_response
-            st.session_state["ai_guard"] = validate_committee_review(saved_raw, saved_packet) if saved_raw else {"accepted": False, "errors": [saved_response.get("error", "No AI response available.")], "review": None}
+            st.session_state["ai_guard"] = evaluation["guard"]
             st.session_state["loaded_ai_artifact"] = selected_artifact
             st.session_state["loaded_correction"] = saved_record if is_correction else None
             st.session_state["pending_student_approval"] = is_correction and saved_record["student_approval_status"] not in {"APPROVED_BY_STUDENT", "APPROVED_FOR_LIMITED_EVIDENCE_REVIEW"}
+            st.session_state["active_ai_evidence_review"] = evaluation["active_readiness"]
+            st.session_state["ai_readiness_reason"] = evaluation["reason"]
         except (OSError, ValueError, json.JSONDecodeError) as error:
             st.error(f"Could not load saved AI review artifact: {error}")
     if st.button("Request AI evidence review", disabled=not config["configured"]):
+        clear_active_ai_review_state()
         response = generate_committee_review(packet)
         st.session_state["pending_student_approval"] = False
         st.session_state["ai_response"] = response
@@ -222,22 +237,25 @@ with tabs[3]:
     manual_model = st.text_input("Actual external tool/model identifier", placeholder="Record the real tool and model used")
     manual_date = st.text_input("Actual interaction date and time", placeholder="Record the actual date/time and time zone")
     if st.button("Validate manually supplied response"):
+        clear_active_ai_review_state()
         result = validate_committee_review(manual, packet)
         st.session_state["pending_student_approval"] = False
         st.session_state["ai_response"] = {"source": "manual_supplied", "model": manual_model or "NOT PROVIDED", "interaction_date": manual_date or "NOT PROVIDED", "fallback_reason": fallback_reason or "NOT PROVIDED", "raw_response": manual}
         st.session_state["ai_guard"] = result
+        st.session_state["active_ai_evidence_review"] = False
+        st.session_state["ai_readiness_reason"] = "Manually supplied output requires separate documented human review and cannot inherit saved-artifact approval."
     response = st.session_state.get("ai_response")
     guard = st.session_state.get("ai_guard")
     if response:
         if st.session_state.get("loaded_ai_artifact"):
             loaded_status = response.get("student_approval_status")
-            if loaded_status == "APPROVED_FOR_LIMITED_EVIDENCE_REVIEW":
+            if st.session_state.get("active_ai_evidence_review") and loaded_status == "APPROVED_FOR_LIMITED_EVIDENCE_REVIEW":
                 st.success(f"Loaded preserved, human-corrected AI review: {st.session_state['loaded_ai_artifact']}. It matches the active baseline, passed fresh guard validation, and is approved for limited evidence review only.")
             else:
-                st.caption(f"Loaded saved artifact: {st.session_state['loaded_ai_artifact']}. Its raw response was revalidated with the saved evidence packet; human review remains pending.")
+                st.caption(f"Loaded saved artifact: {st.session_state['loaded_ai_artifact']}. It is available for inspection but cannot establish active evidence-review readiness: {st.session_state.get('ai_readiness_reason', 'human review remains pending')}.")
         correction = st.session_state.get("loaded_correction")
         if correction:
-            is_limited_approval = correction["student_approval_status"] == "APPROVED_FOR_LIMITED_EVIDENCE_REVIEW"
+            is_limited_approval = bool(st.session_state.get("active_ai_evidence_review"))
             (st.success if is_limited_approval else st.warning)("This corrected review is approved for limited evidence-review use only; it does not authorize financial implementation or complete the committee packet." if is_limited_approval else "This is a proposed corrected review, not unmodified live AI output. Student approval is required before it can complete the AI evidence-review requirement.")
             with st.expander("Proposed correction history"):
                 st.json({"source_lineage": verify_source_artifact(ROOT, correction), "source_artifact": correction["source_artifact"], "source_artifact_sha256": correction["source_artifact_sha256"], "student_approval_status": correction["student_approval_status"], "assistance_disclosure": correction["assistance_disclosure"], "change_log": correction["change_log"], "finalization_change_log": correction.get("finalization_change_log", [])})
@@ -262,6 +280,7 @@ with tabs[4]:
     ai_guard = st.session_state.get("ai_guard")
     pending_student_approval = st.session_state.get("pending_student_approval", False)
     loaded_correction = st.session_state.get("loaded_correction") or {}
+    active_ai_evidence_review = st.session_state.get("active_ai_evidence_review", False)
     st.subheader("Deterministic financial controls")
     control_columns = st.columns(2)
     control_columns[0].metric("Governance", evidence["governance_decision"])
@@ -269,7 +288,7 @@ with tabs[4]:
     st.subheader("AI evidence-review status")
     if pending_student_approval:
         st.error("Committee packet incomplete: proposed correction is pending student approval.")
-    elif loaded_correction.get("student_approval_status") == "APPROVED_FOR_LIMITED_EVIDENCE_REVIEW":
+    elif active_ai_evidence_review and loaded_correction.get("student_approval_status") == "APPROVED_FOR_LIMITED_EVIDENCE_REVIEW":
         st.success("Limited AI evidence review completed: APPROVED_FOR_LIMITED_EVIDENCE_REVIEW. This preserved, human-corrected review does not complete financial authorization or outstanding committee requirements.")
     else:
         st.error("Committee packet incomplete: no accepted AI review." if not committee_packet_complete(ai_guard, pending_student_approval) else "AI review is guard-accepted; human review remains required.")

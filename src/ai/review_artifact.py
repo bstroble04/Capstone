@@ -58,11 +58,6 @@ def verify_source_artifact(root: Path, record: dict[str, Any]) -> dict[str, Any]
 
 def load_approved_review_for_baseline(root: Path, baseline: dict[str, Any]) -> dict[str, Any] | None:
     """Load only a baseline-matching, human-approved correction without an API call."""
-    # Local imports preserve the artifact module's one-way dependency at import time.
-    from src.ai.committee_review import build_evidence_packet
-    from src.ai.output_guard import validate_committee_review
-
-    expected_packet = build_evidence_packet(baseline)
     folder = root / "outputs" / "ai_review"
     if not folder.is_dir():
         return None
@@ -71,18 +66,53 @@ def load_approved_review_for_baseline(root: Path, baseline: dict[str, Any]) -> d
             record = load_review_artifact(path)
         except (OSError, ValueError, json.JSONDecodeError):
             continue
-        if record.get("record_type") != FINALIZED_CORRECTION_TYPE:
-            continue
-        if record.get("student_approval_status") != LIMITED_APPROVAL:
-            continue
-        # JSON artifact object keys are strings, while a fresh engine run can
-        # retain integer year keys until serialization. Compare canonical JSON.
-        if json.dumps(record.get("evidence_packet"), sort_keys=True) != json.dumps(expected_packet, sort_keys=True):
-            continue
-        lineage = verify_source_artifact(root, record)
-        if not lineage.get("verified"):
-            continue
-        guard = validate_committee_review(record.get("finalized_corrected_response", ""), record["evidence_packet"])
-        if guard.get("accepted"):
-            return {"path": path, "record": record, "guard": guard, "lineage": lineage}
+        evaluation = evaluate_saved_review_for_baseline(root, record, baseline)
+        if evaluation["active_readiness"]:
+            return {"path": path, "record": record, "guard": evaluation["guard"], "lineage": evaluation["lineage"]}
     return None
+
+
+def evaluate_saved_review_for_baseline(root: Path, record: dict[str, Any], baseline: dict[str, Any]) -> dict[str, Any]:
+    """Revalidate a selected artifact and decide whether it can establish readiness.
+
+    All saved artifacts remain inspectable.  Only a finalized, limited-approved
+    correction that matches the active deterministic packet, has verified source
+    lineage, and passes the guard again can establish active AI-review readiness.
+    """
+    from src.ai.committee_review import build_evidence_packet
+    from src.ai.output_guard import validate_committee_review
+
+    packet = record["evidence_packet"]
+    is_correction = record.get("record_type") in CORRECTION_RECORD_TYPES
+    response_key = "finalized_corrected_response" if record.get("record_type") == FINALIZED_CORRECTION_TYPE else "human_corrected_response"
+    raw_response = record.get(response_key, "") if is_correction else record.get("api_response", {}).get("raw_response", "")
+    guard = validate_committee_review(raw_response, packet) if raw_response else {"accepted": False, "errors": ["No AI response available."], "review": None}
+    lineage = verify_source_artifact(root, record) if is_correction else {"verified": False, "reason": "Live-response artifacts cannot establish corrected-review approval."}
+    expected_packet = build_evidence_packet(baseline)
+    baseline_matches = json.dumps(packet, sort_keys=True) == json.dumps(expected_packet, sort_keys=True)
+    limited_approval = record.get("student_approval_status") == LIMITED_APPROVAL
+    active = bool(
+        record.get("record_type") == FINALIZED_CORRECTION_TYPE
+        and limited_approval
+        and baseline_matches
+        and lineage.get("verified")
+        and guard.get("accepted")
+    )
+    reasons = []
+    if record.get("record_type") != FINALIZED_CORRECTION_TYPE:
+        reasons.append("artifact is not a finalized corrected review")
+    if not limited_approval:
+        reasons.append("student approval is not limited approved")
+    if not baseline_matches:
+        reasons.append("artifact evidence does not match the active baseline")
+    if not lineage.get("verified"):
+        reasons.append(lineage.get("reason", "source lineage did not verify"))
+    if not guard.get("accepted"):
+        reasons.append("fresh output-guard validation failed")
+    return {
+        "active_readiness": active,
+        "guard": guard,
+        "lineage": lineage,
+        "baseline_matches": baseline_matches,
+        "reason": "; ".join(reasons) if reasons else "finalized approved correction matches the active baseline",
+    }

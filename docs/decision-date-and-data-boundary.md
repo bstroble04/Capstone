@@ -20,3 +20,7 @@ The proposed unified Capstone decision date is **October 16, 2026**. It is suppo
 The adapter changes only CAPM's risk-free-rate input and its dependent cost of equity. It does not refresh beta, ERP, debt cost, market capitalization, share count, operating assumptions, terminal growth, or Project 2 historical return estimates. DGS10 is a nominal USD Treasury proxy, not a complete cost-of-capital refresh or an ADM credit-spread estimate.
 
 The Project 2 DGS10 governance decision remains a review gate. It does not automatically authorize a rebalance. ADM valuation is corporate-specific and does not alter ETF weights or imply ADM represents the ETF portfolio.
+
+## Final-status update
+
+The proposed October 16, 2026 date subsequently became the committed Capstone financial decision date. The preserved [DGS10 evidence snapshot](../data/dgs10_snapshots/dgs10_2026-10-16_evidence.json) remains date-level evidence and does not establish intraday release-time availability.

@@ -11,7 +11,7 @@ from unittest.mock import patch
 from src.ai.committee_review import build_evidence_packet, build_prompt, generate_committee_review
 from src.ai.output_guard import committee_packet_complete, validate_committee_review
 from src.ai.human_correction import PENDING, build_human_correction_artifact
-from src.ai.review_artifact import load_approved_review_for_baseline, load_review_artifact, verify_source_artifact
+from src.ai.review_artifact import evaluate_saved_review_for_baseline, load_approved_review_for_baseline, load_review_artifact, verify_source_artifact
 from src.integration.baseline import run_committed_baseline
 
 
@@ -183,3 +183,21 @@ class GuardTests(unittest.TestCase):
             }
             (artifact_dir / "finalized.json").write_text(json.dumps(record), encoding="utf-8")
             self.assertIsNone(load_approved_review_for_baseline(root, run_committed_baseline()))
+
+    def test_selected_saved_artifact_requires_all_readiness_controls(self):
+        root = Path(__file__).parents[1]
+        finalized = load_review_artifact(root / "outputs" / "ai_review" / "finalized_correction_20261208T190042Z.json")
+        result = evaluate_saved_review_for_baseline(root, finalized, run_committed_baseline())
+        self.assertTrue(result["active_readiness"])
+        self.assertTrue(result["baseline_matches"])
+        self.assertTrue(result["lineage"]["verified"])
+        self.assertTrue(result["guard"]["accepted"])
+
+    def test_rejected_or_pending_saved_artifacts_cannot_establish_active_readiness(self):
+        root = Path(__file__).parents[1]
+        rejected = load_review_artifact(root / "outputs" / "ai_review" / "final_review_20261208T162747Z.json")
+        rejected_result = evaluate_saved_review_for_baseline(root, rejected, run_committed_baseline())
+        self.assertFalse(rejected_result["active_readiness"])
+        pending = load_review_artifact(root / "outputs" / "ai_review" / "proposed_correction_20261208T185151Z.json")
+        pending_result = evaluate_saved_review_for_baseline(root, pending, run_committed_baseline())
+        self.assertFalse(pending_result["active_readiness"])

@@ -44,6 +44,19 @@ class AppRenderingTests(unittest.TestCase):
         self.assertIn("DO NOT AUTHORIZE REBALANCE", warnings)
         self.assertIn("separate, non-additive valuations in USD millions; vertical axis starts at zero", captions)
 
+    def test_rejected_manual_response_clears_autoloaded_approval(self):
+        app = AppTest.from_file(str(ROOT / "app.py"))
+        app.run(timeout=30)
+        self.assertTrue(app.session_state["active_ai_evidence_review"])
+        app.text_area(key="manual_ai_response").input("{}")
+        app.button[2].click().run(timeout=30)
+
+        self.assertFalse(app.exception, [exception.value for exception in app.exception])
+        self.assertFalse(app.session_state["active_ai_evidence_review"])
+        self.assertNotIn("loaded_correction", app.session_state)
+        self.assertTrue(any("Committee packet incomplete" in error.value for error in app.error))
+        self.assertFalse(any("Limited AI evidence review completed" in message.value for message in app.success))
+
 
 if __name__ == "__main__":
     unittest.main()

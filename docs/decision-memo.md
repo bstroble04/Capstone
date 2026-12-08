@@ -50,6 +50,8 @@ All six financial-statement and financing validation checks pass: balance-sheet 
 
 The retained portfolio has a modeled gross annual return of **6.1547%**, modeled net annual return of **6.0547%**, modeled annualized volatility of **4.5804%**, and a **10-basis-point** planning implementation-cost assumption. The net-return cushion above the 6% objective is approximately **5.47 basis points**. Its reserve allocation is 70%. BIL is a Treasury-bill ETF, not literal cash. These are modeled historical expected-return results, not guarantees of future returns.
 
+This annualized historical return and volatility analysis does not independently establish ten-year scholarship-spending sustainability. The stated $50 million endowment, $2 million annual scholarship requirement, and ten-year horizon remain planning constraints rather than a completed spending-sustainability simulation.
+
 ## Mandate Compliance and Governance
 
 The deterministic review reports **seven passed checks, four unverified checks, and zero failed checks**. The passed checks cover weights totaling 100%, no borrowing or short selling, the reserve requirement, the planning ETF cap, the net-return objective, no direct derivatives, and fund expense-ratio evidence.
@@ -90,6 +92,8 @@ The committee should defer financial implementation for now while keeping the pr
 The committee should vote to revise the financial system while still allowing limited analytical use under human supervision. The tool successfully connects corporate and investment finance, passed all 48 automated tests, and behaved consistently when we changed the interest rate. It also successfully prevented unauthorized implementation when evidence was missing and kept verified historical evidence separate from hypothetical scenarios. However, the AI component sometimes provided contradictory reasoning and required human oversight and safeguards to correct its mistakes. Because four mandate checks remain unverified and the AI is not foolproof, the system is helpful for exploring financial data but should not be trusted to make final decisions independently.
 
 The reference to 48 tests is preserved as the test count available when the student wrote this recommendation. Phase 5 subsequently added a recommendation-control regression. After the Phase 5B validation run, the full suite passed with **49 tests**.
+
+Subsequent Phase 6 validation, including clean-environment and Streamlit rendering coverage, passed with **53 tests**. See the [cold-run validation record](cold-run-validation.md). This later result does not change the student's historical 48-test statement or the Phase 5B 49-test record.
 
 ## Conditions, Limitations, and Reversal Triggers
 

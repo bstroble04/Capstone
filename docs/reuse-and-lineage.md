@@ -27,3 +27,7 @@ Only the Capstone repository was modified. `Project1` and `Project2` remain read
 ## Evidence classification
 
 Original Project 1/2 reports retain their original dates and conclusions. Newly executed Capstone evidence is limited to files created in `data/dgs10_snapshots/`, `outputs/phase2_baseline.json`, and results from the Capstone test run documented in `docs/phase2-validation.md`. No prior locked-prediction record was copied as the Capstone record, and no Capstone changed-input experiment has been executed.
+
+## Final-status update
+
+This record preserves the phase-specific evidence classification above. The Capstone locked changed-input experiment was subsequently completed in Phase 4. See the [Locked Changed-Input Record](locked-changed-input-record.md) and its [executed artifact](../outputs/locked_changed_input_dgs10_20261208T192624Z.json). This update does not retroactively change the original classification.

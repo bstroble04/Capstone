@@ -5,13 +5,14 @@ import unittest
 from copy import deepcopy
 from datetime import date
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import pandas as pd
 
 from src.corporate import adm_integrated_model as adm
 from src.corporate.adm_step6_validation import permitted_validation
 from src.integration.adm_rate_adapter import RateEvidenceError, run_adm_with_dgs10
-from src.integration.baseline import run_committed_baseline
+from src.integration.baseline import SNAPSHOT, VINTAGE_SNAPSHOT, load_committed_evidence, run_committed_baseline, verify_committed_snapshot
 from src.integration.decision_recommendations import final_decision_record
 from src.integration.dgs10_evidence import DGS10Evidence, evidence_from_frame
 from src.integration.integration_engine import integrate
@@ -68,6 +69,41 @@ class CapstoneIntegrationTests(unittest.TestCase):
         self.assertEqual(baseline["evidence"]["value_percent"], 5.10)
         self.assertEqual(baseline["endowment"]["weights"], {"BIL": 0.70, "IEF": 0.0, "AGG": 0.0, "VTI": 0.20, "VXUS": 0.10})
         self.assertTrue(all(item["pass"] for item in baseline["adm_integrated_capstone"]["financial_statement_validation"].values()))
+
+    def test_committed_snapshot_reconstructs_recorded_signal(self):
+        verification = verify_committed_snapshot()
+        self.assertTrue(verification["verified"])
+        self.assertIn(verification["hash_verification_mode"], {"exact", "normalized_lf", "normalized_crlf"})
+        evidence = verification["evidence"]
+        self.assertEqual(evidence.observation_date, "2026-10-15")
+        self.assertEqual(evidence.value_percent, 5.10)
+        self.assertEqual(evidence.governance_decision, "COMMITTEE REVIEW REQUIRED")
+
+    def test_snapshot_allows_only_newline_normalization(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            evidence = root / "evidence.json"
+            vintage = root / "vintage.csv"
+            evidence.write_bytes(SNAPSHOT.read_bytes())
+            vintage.write_bytes(VINTAGE_SNAPSHOT.read_bytes().replace(b"\r\n", b"\n"))
+            verification = verify_committed_snapshot(evidence, vintage)
+            self.assertTrue(verification["verified"])
+            self.assertEqual(verification["hash_verification_mode"], "normalized_crlf")
+
+    def test_missing_or_altered_snapshot_is_quarantined(self):
+        missing = load_committed_evidence(Path("missing-evidence.json"), Path("missing-vintage.csv"))
+        self.assertFalse(missing.is_verified)
+        self.assertEqual(integrate(missing, PRICE_FILE)["corporate_component"]["authorization"], "WITHHELD")
+        self.assertEqual(integrate(missing, PRICE_FILE)["endowment_component"]["authorization"], "DO NOT AUTHORIZE REBALANCE")
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            evidence = root / "evidence.json"
+            vintage = root / "vintage.csv"
+            evidence.write_bytes(SNAPSHOT.read_bytes())
+            vintage.write_bytes(VINTAGE_SNAPSHOT.read_bytes().replace(b"4.06", b"4.07", 1))
+            altered = load_committed_evidence(evidence, vintage)
+            self.assertFalse(altered.is_verified)
+            self.assertEqual(integrate(altered, PRICE_FILE)["corporate_component"]["authorization"], "WITHHELD")
 
     def test_hypothetical_dgs10_sensitivity_uses_real_adm_engine_and_preserves_baseline(self):
         baseline_before = run_committed_baseline()

@@ -4,6 +4,8 @@
 
 **Educational-purpose disclosure:** This is educational coursework, not investment advice or an authorization to trade.
 
+> **Historical-record note:** This document describes Phase 2 only. Later work is recorded in [AI validation and use](validation-and-ai-use.md), the [Locked Changed-Input Record](locked-changed-input-record.md), and [cold-run validation](cold-run-validation.md). The original test results and Phase 2 limitations below remain historical.
+
 ## Executed deterministic baseline
 
 Command:
