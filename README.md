@@ -4,9 +4,15 @@
 
 # FIN 43900 Capstone - Integrated Financial Analysis System
 
-This Phase 3 application integrates reused Project 1 ADM corporate-finance logic with reused Project 2 scholarship-endowment logic. A verified point-in-time DGS10 record is passed into ADM's CAPM risk-free-rate input; it does not alter ETF weights or make ADM representative of the endowment portfolio. Purdue GenAI Studio is an optional, user-triggered integration and local credentials remain untracked.
+This integrated financial application reuses Project 1 ADM corporate-finance logic and Project 2 scholarship-endowment logic. A verified point-in-time DGS10 record is passed into ADM's CAPM risk-free-rate input; it does not alter ETF weights or make ADM representative of the endowment portfolio. Purdue GenAI Studio is an optional, user-triggered integration and local credentials remain untracked.
 
 Phase 3 adds an optional, load-bearing AI evidence review. Three preserved live responses were rejected by the guard. A separately labeled, AI-assisted corrected evidence review is approved only for limited evidence-review use; it does not authorize financial implementation or complete the committee packet. Deterministic endowment authorization remains **DO NOT AUTHORIZE REBALANCE** while mandate evidence gaps remain unresolved.
+
+## Decision-date integration and limits
+
+The committed financial decision date is **October 16, 2026**. The verified DGS10 observation is from October 15 in the October 16 ALFRED vintage. ADM uses the 5.10% DGS10 rate as the nominal CAPM risk-free-rate proxy, affecting cost of equity, WACC, and DCF valuation. The endowment uses that same rate only as a governance signal against its 5.00% threshold; it does not replace historical ETF return estimates. The source is date-level evidence, not intraday release-time evidence.
+
+The retained endowment allocation is 70% BIL, 20% VTI, and 10% VXUS, with modeled net return of approximately 6.0547% and modeled volatility of approximately 4.5804%. These historical modeled results are not guarantees. Seven mandate checks pass, four remain unverified, and the deterministic results remain `COMMITTEE REVIEW REQUIRED` and `DO NOT AUTHORIZE REBALANCE`.
 
 ## Launch
 
@@ -32,7 +38,7 @@ This includes retained Project 2 regression tests, retained Project 1 permitted 
 
 ## AI evidence artifacts
 
-Saved artifacts under `outputs/ai_review/` preserve the three live Purdue GenAI Studio interactions, their guard outcomes, revalidations, and the separately labeled finalized corrected review. The Streamlit **AI Evidence Review** tab loads and revalidates saved artifacts; for the committed baseline only, it can automatically display the preserved finalized correction after baseline matching, source-lineage verification, and guard validation. It never treats that limited approval as financial implementation authority. See [AI validation and use record](docs/validation-and-ai-use.md).
+Saved artifacts under `outputs/ai_review/` preserve the three live Purdue GenAI Studio interactions, their guard outcomes, revalidations, and the separately labeled finalized corrected review. The load-bearing live-review function is [`generate_committee_review`](src/ai/committee_review.py) and the deterministic [output guard](src/ai/output_guard.py) independently validates the saved structured response. The Streamlit **AI Evidence Review** tab loads and revalidates saved artifacts; for the committed baseline only, it can automatically display the preserved finalized correction after baseline matching, source-lineage verification, and guard validation. It never treats that limited approval as financial implementation authority. See [AI validation and use record](docs/validation-and-ai-use.md).
 
 ## Locked Changed-Input Experiment
 
@@ -58,7 +64,7 @@ The visible result is [phase2_baseline.json](outputs/phase2_baseline.json). See 
 
 ## Optional Purdue GenAI Studio setup
 
-The deterministic baseline does not require credentials. To enable a live, user-triggered evidence review locally, copy `.env.example` to a local `.env` file or set these PowerShell environment variables for the current session only:
+The deterministic baseline, preserved AI artifacts, locked experiment, and automated tests do not require credentials. To enable a new live, user-triggered evidence review locally, copy `.env.example` to a local `.env` file; the example contains placeholders only and `.env` remains ignored. You may instead set these PowerShell environment variables for the current session only:
 
 ```powershell
 $env:GENAI_API_KEY = "your-local-key"
@@ -67,6 +73,17 @@ $env:PURDUE_GENAI_BACKEND = "vllm"
 ```
 
 Obtain the key in GenAI Studio **Settings → Account → API Keys**. Use `GET https://genai.rcac.purdue.edu/api/models` with your own key to select a model ID available to your account; do not guess or hard-code an ID. Set the backend to `vllm` or `ollama` according to that model's RCAC hosted-model documentation. The app sends one non-streaming request only after **Request AI evidence review** is clicked. See [validation-and-ai-use.md](docs/validation-and-ai-use.md).
+
+## Evidence and documentation index
+
+- [Final committee decision memo](docs/decision-memo.md)
+- [Validation and AI-use record](docs/validation-and-ai-use.md), including the human challenge, correction, and limited approval
+- [Clean-environment and Streamlit validation](docs/cold-run-validation.md)
+- [Locked Changed-Input Record](docs/locked-changed-input-record.md) and [executed hypothetical artifact](outputs/locked_changed_input_dgs10_20261208T192624Z.json)
+- [Original live AI review](outputs/ai_review/baseline_review_20261203T154913Z.json), [revised live AI review](outputs/ai_review/revised_review_20261208T161215Z.json), [final live AI review](outputs/ai_review/final_review_20261208T162747Z.json), and [finalized corrected review](outputs/ai_review/finalized_correction_20261208T190042Z.json)
+- [AI-assisted launch-post draft pending student review](docs/launch-post.md)
+
+Remaining limitations include unresolved mandate evidence, date-level rather than intraday Treasury availability, model sensitivity, non-guaranteed historical return estimates, and the need for sustained human oversight of AI qualitative reasoning. The completed cold run was Codex-assisted, not independent third-party validation.
 
 ## Repository map
 
