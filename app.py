@@ -11,7 +11,7 @@ from src.integration.decision_recommendations import final_decision_record
 from src.integration.dgs10_evidence import retrieve_and_snapshot
 from src.ai.committee_review import api_configuration_status, build_evidence_packet, build_prompt, generate_committee_review
 from src.ai.output_guard import committee_packet_complete, validate_committee_review
-from src.ai.review_artifact import CORRECTION_RECORD_TYPES, load_review_artifact, verify_source_artifact
+from src.ai.review_artifact import CORRECTION_RECORD_TYPES, load_approved_review_for_baseline, load_review_artifact, verify_source_artifact
 
 
 ROOT = Path(__file__).parent
@@ -40,10 +40,10 @@ st.info("Default mode uses the committed October 16, 2026 ALFRED snapshot. It do
 with st.sidebar:
     st.header("Evidence and scenario controls")
     st.caption("Verified baseline evidence is distinct from hypothetical assumptions.")
-    st.number_input("Hypothetical Treasury rate (%) — future analysis only", value=5.10, disabled=True,
-                    help="Phase 2 does not execute or save hypothetical scenarios. A hypothetical rate is never ALFRED-verified evidence.")
-    st.select_slider("Planning implementation cost (bps) — future analysis only", options=[0.0, 10.0, 20.0], value=10.0, disabled=True)
-    st.caption("These controls are reserved for later, documented scenario work. They do not create a Locked Changed-Input experiment.")
+    st.number_input("Hypothetical Treasury rate (%) — read-only", value=5.10, disabled=True,
+                    help="The verified baseline is preserved. The completed hypothetical sensitivity is available in the Locked Experiment tab.")
+    st.select_slider("Planning implementation cost (bps) — read-only", options=[0.0, 10.0, 20.0], value=10.0, disabled=True)
+    st.caption("These controls intentionally do not create or save a new Locked Changed-Input experiment.")
     retrieve = st.checkbox("Retrieve a new ALFRED vintage (not the default)", value=False)
     if retrieve:
         st.warning("This is a new external retrieval. It will be labeled as newly retrieved evidence and does not replace the committed baseline.")
@@ -59,13 +59,31 @@ original = baseline["adm_original_project_inputs"]
 corporate = baseline["adm_integrated_capstone"]
 endowment = baseline["endowment"]
 
+# Load only a preserved, baseline-matching, human-approved correction. This path
+# neither needs credentials nor sends a request to the live AI service.
+if "ai_autoload_attempted" not in st.session_state:
+    st.session_state["ai_autoload_attempted"] = True
+    approved_saved_review = load_approved_review_for_baseline(ROOT, baseline)
+    if approved_saved_review:
+        approved_record = approved_saved_review["record"]
+        st.session_state["ai_response"] = {
+            "source": approved_record["record_type"],
+            "raw_response": approved_record["finalized_corrected_response"],
+            "student_approval_status": approved_record["student_approval_status"],
+            "source_artifact": approved_record["source_artifact"],
+        }
+        st.session_state["ai_guard"] = approved_saved_review["guard"]
+        st.session_state["loaded_ai_artifact"] = str(approved_saved_review["path"].relative_to(ROOT))
+        st.session_state["loaded_correction"] = approved_record
+        st.session_state["pending_student_approval"] = False
+
 tabs = st.tabs([
-    "1. Shared Interest Rate Evidence",
-    "2. ADM Corporate Finance",
-    "3. Scholarship Endowment",
-    "4. Generative AI Evidence Review",
-    "5. Integrated Committee Decision",
-    "6. Locked Changed-Input Experiment",
+    "1. Shared Rate Evidence",
+    "2. ADM Valuation",
+    "3. Endowment",
+    "4. AI Evidence Review",
+    "5. Committee Decision",
+    "6. Locked Experiment",
 ])
 
 with tabs[0]:
@@ -98,20 +116,72 @@ with tabs[1]:
     st.write("Retained operating inputs include 2% revenue growth, 6.75% gross margin, $1,400m annual CapEx, 18% tax, and 2.5% terminal growth. Beta, ERP, debt cost, market capitalization, and all operating assumptions remain Project 1 assumptions.")
     validation = pd.DataFrame([{"Validation": name, "Status": "PASS" if check["pass"] else "FAIL"} for name, check in corporate["financial_statement_validation"].items()])
     st.dataframe(validation, hide_index=True, width="stretch")
+    facility_headroom = corporate["financial_statement_validation"]["Liquidity facility within limit"]["values"]
+    headroom = st.columns(2)
+    headroom[0].metric("Facility headroom (2026)", money(facility_headroom[2026]))
+    headroom[1].metric("Facility headroom (2030)", money(facility_headroom[2030]))
+    st.warning("Facility headroom declines across the forecast. Passing financing validation checks does not eliminate financing risk.")
+    enterprise_value_chart = pd.DataFrame({
+        "Valuation": ["Original ADM", "Integrated Baseline"],
+        "Enterprise value (USD millions)": [original["enterprise_value"], corporate["enterprise_value"]],
+    })
+    st.caption("Enterprise-value comparison — separate, non-additive valuations in USD millions; vertical axis starts at zero.")
+    st.vega_lite_chart(
+        enterprise_value_chart,
+        {
+            "mark": {"type": "bar"},
+            "encoding": {
+                "x": {"field": "Valuation", "type": "nominal", "title": "Valuation"},
+                "y": {
+                    "field": "Enterprise value (USD millions)",
+                    "type": "quantitative",
+                    "scale": {"zero": True},
+                    "axis": {"title": "Enterprise value (USD millions)"},
+                },
+            },
+        },
+        width="stretch",
+    )
+    st.caption("Negative residual equity value per share is a modeled enterprise-to-equity valuation residual, not a literal negative stock price.")
     st.warning("This is a partial interest-rate update, not a complete refresh of ADM's cost of capital. ADM is corporate-specific and is not representative of the endowment ETF portfolio.")
 
 with tabs[2]:
     st.subheader("Scholarship endowment — retained Project 2 baseline")
     st.write("$50m endowment | $2m annual scholarship requirement | 6% net annual return objective | minimum 4% BIL reserve")
-    metrics = st.columns(4)
+    metrics = st.columns(5)
     metrics[0].metric("Expected gross return", percent(endowment["expected_return_gross"]))
     metrics[1].metric("Expected net return", percent(endowment["expected_return_net"]))
     metrics[2].metric("Annualized volatility", percent(endowment["annualized_volatility"]))
     metrics[3].metric("BIL reserve", percent(endowment["reserve_weight"]))
+    metrics[4].metric("Net-return cushion", f"{(endowment['expected_return_net'] - 0.06) * 10_000:.2f} bps")
     st.caption(f"Retained planning implementation-cost assumption: {endowment['implementation_cost_bps']:.0f} bps.")
-    st.dataframe(pd.DataFrame([{"ETF": ticker, "Weight": percent(weight)} for ticker, weight in endowment["weights"].items()]), hide_index=True, width="stretch")
+    allocation = pd.DataFrame([{"ETF": ticker, "Weight": weight} for ticker, weight in endowment["weights"].items()])
+    st.dataframe(allocation.assign(Weight=allocation["Weight"].map(percent)), hide_index=True, width="stretch")
+    st.vega_lite_chart(
+        allocation,
+        {
+            "mark": {"type": "bar"},
+            "encoding": {
+                "x": {"field": "ETF", "type": "nominal", "title": "ETF"},
+                "y": {
+                    "field": "Weight",
+                    "type": "quantitative",
+                    "scale": {"domain": [0, 1], "zero": True},
+                    "axis": {"title": "Portfolio weight", "format": ".0%"},
+                },
+            },
+        },
+        width="stretch",
+    )
     st.subheader("Mandate evidence")
     st.dataframe(pd.DataFrame(endowment["mandate_checks"]), hide_index=True, width="stretch")
+    unverified_requirements = [item["Rule"] for item in endowment["mandate_checks"] if item["Status"] == "UNVERIFIED"]
+    mandate_counts = pd.Series([item["Status"] for item in endowment["mandate_checks"]]).value_counts()
+    st.warning(f"Mandate evidence: {mandate_counts.get('PASS', 0)} passed, {mandate_counts.get('UNVERIFIED', 0)} unverified, {mandate_counts.get('FAIL', 0)} failed. Zero failed checks does not establish full mandate compliance while required evidence is unverified.")
+    st.write("Outstanding requirements:")
+    for requirement in unverified_requirements:
+        st.write("- " + requirement)
+    st.caption("BIL is a Treasury bill ETF, not literal cash. Historical modeled returns are not guarantees of future returns.")
     st.warning(f"Governance status: {evidence['governance_decision']}. Modeled return feasibility is not implementation authorization; UNVERIFIED required evidence remains unresolved.")
 
 with tabs[3]:
@@ -160,7 +230,11 @@ with tabs[3]:
     guard = st.session_state.get("ai_guard")
     if response:
         if st.session_state.get("loaded_ai_artifact"):
-            st.caption(f"Loaded saved artifact: {st.session_state['loaded_ai_artifact']}. Its raw response was revalidated with the saved evidence packet; human review remains pending.")
+            loaded_status = response.get("student_approval_status")
+            if loaded_status == "APPROVED_FOR_LIMITED_EVIDENCE_REVIEW":
+                st.success(f"Loaded preserved, human-corrected AI review: {st.session_state['loaded_ai_artifact']}. It matches the active baseline, passed fresh guard validation, and is approved for limited evidence review only.")
+            else:
+                st.caption(f"Loaded saved artifact: {st.session_state['loaded_ai_artifact']}. Its raw response was revalidated with the saved evidence packet; human review remains pending.")
         correction = st.session_state.get("loaded_correction")
         if correction:
             is_limited_approval = correction["student_approval_status"] == "APPROVED_FOR_LIMITED_EVIDENCE_REVIEW"
@@ -188,17 +262,22 @@ with tabs[4]:
     ai_guard = st.session_state.get("ai_guard")
     pending_student_approval = st.session_state.get("pending_student_approval", False)
     loaded_correction = st.session_state.get("loaded_correction") or {}
+    st.subheader("Deterministic financial controls")
+    control_columns = st.columns(2)
+    control_columns[0].metric("Governance", evidence["governance_decision"])
+    control_columns[1].metric("Implementation", baseline["deterministic_decision_gates"]["endowment"])
+    st.subheader("AI evidence-review status")
     if pending_student_approval:
         st.error("Committee packet incomplete: proposed correction is pending student approval.")
     elif loaded_correction.get("student_approval_status") == "APPROVED_FOR_LIMITED_EVIDENCE_REVIEW":
-        st.warning("Limited AI evidence review is approved; the overall committee packet remains incomplete and deterministic controls remain unchanged.")
+        st.success("Limited AI evidence review completed: APPROVED_FOR_LIMITED_EVIDENCE_REVIEW. This preserved, human-corrected review does not complete financial authorization or outstanding committee requirements.")
     else:
         st.error("Committee packet incomplete: no accepted AI review." if not committee_packet_complete(ai_guard, pending_student_approval) else "AI review is guard-accepted; human review remains required.")
     decision = final_decision_record(baseline)
     st.subheader("Final student recommendations")
     st.write("Financial action: **" + decision["financial_action"] + "**")
     st.write("System-use disposition: **" + decision["system_use_disposition"] + "**")
-    st.warning("These are student recommendations, not implementation authorization. The deterministic implementation state remains **" + decision["deterministic_implementation"] + "**.")
+    st.warning("These are student recommendations, not actual committee approval or implementation authorization. The deterministic implementation state remains **" + decision["deterministic_implementation"] + "**.")
     st.write("Conditions for reconsideration:")
     st.dataframe(pd.DataFrame({"Condition": decision["conditions_for_reconsideration"]}), hide_index=True, width="stretch")
     st.write("Reversal triggers:")
@@ -226,6 +305,13 @@ with tabs[5]:
             {"Measure": "Endowment volatility", "Verified baseline": percent(scenario['verified_baseline']['endowment']['annualized_volatility']), "Hypothetical": percent(scenario_endowment['annualized_volatility'])},
         ])
         st.dataframe(comparison, hide_index=True, width="stretch")
+        value_increase = scenario_adm["dcf"]["enterprise_value"] - scenario["verified_baseline"]["adm_integrated_capstone"]["enterprise_value"]
+        wacc_decrease_bps = (scenario["verified_baseline"]["adm_integrated_capstone"]["wacc"] - scenario_adm["wacc"]) * 10_000
+        changed_metrics = st.columns(2)
+        changed_metrics[0].metric("ADM enterprise-value increase", money(value_increase))
+        changed_metrics[1].metric("ADM WACC decrease", f"{wacc_decrease_bps:.2f} bps")
+        st.caption("Endowment returns, volatility, and weights remain unchanged because the hypothetical DGS10 sensitivity updates ADM's CAPM risk-free rate only; it does not replace the endowment's historical ETF-return inputs.")
+        st.caption(f"Original prediction commit: {scenario_record['prediction_commit']} | Full record: docs/locked-changed-input-record.md")
         st.write("Hypothetical governance result: **" + scenario["hypothetical_governance_decision"] + "**")
         st.write("Actual financial implementation status: **" + scenario["actual_financial_implementation_decision"] + "**")
         st.dataframe(pd.DataFrame([{"ETF": ticker, "Hypothetical weight": percent(weight)} for ticker, weight in scenario_endowment["weights"].items()]), hide_index=True, width="stretch")

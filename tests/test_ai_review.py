@@ -11,7 +11,8 @@ from unittest.mock import patch
 from src.ai.committee_review import build_evidence_packet, build_prompt, generate_committee_review
 from src.ai.output_guard import committee_packet_complete, validate_committee_review
 from src.ai.human_correction import PENDING, build_human_correction_artifact
-from src.ai.review_artifact import load_review_artifact, verify_source_artifact
+from src.ai.review_artifact import load_approved_review_for_baseline, load_review_artifact, verify_source_artifact
+from src.integration.baseline import run_committed_baseline
 
 
 def valid_review() -> dict:
@@ -142,3 +143,43 @@ class GuardTests(unittest.TestCase):
             import hashlib
             record = {"source_artifact": "outputs/ai_review/source.json", "source_artifact_sha256": hashlib.sha256(source.read_bytes()).hexdigest()}
             self.assertTrue(verify_source_artifact(root, record)["verified"])
+
+    def test_source_lineage_allows_only_git_line_ending_normalization(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / "outputs" / "ai_review" / "source.json"
+            source.parent.mkdir(parents=True)
+            expected_content = b'{\r\n  "source": "artifact"\r\n}\r\n'
+            source.write_bytes(expected_content.replace(b"\r\n", b"\n"))
+            import hashlib
+            record = {"source_artifact": "outputs/ai_review/source.json", "source_artifact_sha256": hashlib.sha256(expected_content).hexdigest()}
+            result = verify_source_artifact(root, record)
+            self.assertTrue(result["verified"])
+            self.assertEqual(result["verification_mode"], "normalized_crlf")
+
+    def test_finalized_approved_review_loads_for_matching_baseline_without_api(self):
+        root = Path(__file__).parents[1]
+        loaded = load_approved_review_for_baseline(root, run_committed_baseline())
+        self.assertIsNotNone(loaded)
+        self.assertTrue(loaded["guard"]["accepted"])
+        self.assertEqual(loaded["record"]["student_approval_status"], "APPROVED_FOR_LIMITED_EVIDENCE_REVIEW")
+
+    def test_mismatched_saved_review_is_not_auto_loaded(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            artifact_dir = root / "outputs" / "ai_review"
+            artifact_dir.mkdir(parents=True)
+            source = artifact_dir / "source.json"
+            source.write_text("source", encoding="utf-8")
+            import hashlib
+            record = {
+                "record_type": "finalized_corrected_ai_review_not_live_api",
+                "student_approval_status": "APPROVED_FOR_LIMITED_EVIDENCE_REVIEW",
+                "source_artifact": "outputs/ai_review/source.json",
+                "source_artifact_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+                "change_log": [],
+                "evidence_packet": {**self.packet, "packet_version": "mismatched"},
+                "finalized_corrected_response": json.dumps(valid_review()),
+            }
+            (artifact_dir / "finalized.json").write_text(json.dumps(record), encoding="utf-8")
+            self.assertIsNone(load_approved_review_for_baseline(root, run_committed_baseline()))

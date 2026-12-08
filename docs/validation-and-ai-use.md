@@ -221,6 +221,10 @@ The student’s final [decision memo](decision-memo.md) records **DEFER FINANCIA
 
 Phase 5B executed `python -m unittest discover -s tests -v` successfully with **49 tests passed**, completed the relevant Python compilation checks successfully, and verified the decision-memo local links. No live AI request or cold-run testing occurred.
 
+## Phase 6B saved-review presentation safeguards
+
+For the committed deterministic baseline, the Streamlit application now attempts to load the finalized corrected review without credentials only when all of the following are true: it is the finalized correction type, has `APPROVED_FOR_LIMITED_EVIDENCE_REVIEW` status, has a canonical evidence packet matching the active baseline, has a verified repository-relative source hash, and passes the existing output guard again. This does not contact the live API, accept mismatched evidence, make the overall committee packet complete, or override deterministic governance and implementation controls. Repository-relative source verification accepts only an exact hash or an otherwise identical LF/CRLF-normalized artifact, which supports fresh Windows clones without accepting other content changes. Phase 6B added matching-review, mismatched-review, newline-normalization, and full Streamlit rendering regression coverage; the full suite passed with **53 tests**.
+
 The guard requires JSON with evidence assessment, tensions, risks, unsupported assumptions, missing evidence, conditions, reversal triggers, limitations, classifications, and valid stable evidence IDs. It rejects unknown IDs, malformed output, numerical claims in free text, unauthorized rebalance language, claims that ADM represents the ETF portfolio, guarantee language, negative-stock-price language, mixed mandate evidence labeled wholly verified, and omission of essential limitations.
 
 The guard is not a truth oracle. It cannot prove every qualitative statement is supported, detect every paraphrase of an unsafe conclusion, assess source quality beyond the supplied packet, or replace student/committee review. Verified numerical values are rendered from deterministic evidence rather than trusted from AI text.
