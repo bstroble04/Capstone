@@ -1,0 +1,18 @@
+{
+  "availability_limitations": "ALFRED confirms the observation was present in the selected date-level vintage. The graph export does not provide an intraday release timestamp; do not use this rule for intraday decisions.",
+  "decision_date": "2026-10-16",
+  "governance_decision": "COMMITTEE REVIEW REQUIRED",
+  "governance_threshold_percent": 5.0,
+  "observation_date": "2026-10-15",
+  "raw_sha256": "358164e133715db5e93b36ac1341fc70586cdc8b07b8cd1eb0fd9a5d4cdcfe53",
+  "record_kind": "actual_retrieved_evidence",
+  "retrieved_at_utc": "2026-12-02T20:32:32.408888+00:00",
+  "series_id": "DGS10",
+  "series_name": "10-Year Treasury Constant Maturity Rate",
+  "source": "Board of Governors of the Federal Reserve System via ALFRED / Federal Reserve Bank of St. Louis",
+  "source_url": "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=DGS10&vintage_date=2026-10-16",
+  "units": "percent per annum",
+  "value_percent": 5.1,
+  "verification_status": "AVAILABLE WITH DATE-LEVEL LIMITATION",
+  "vintage_date": "2026-10-16"
+}

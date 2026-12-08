@@ -1,0 +1,436 @@
+{
+  "api_response": {
+    "interaction_date_utc": "2026-12-08T16:12:15.544727+00:00",
+    "model": "gpt-oss:120b",
+    "prompt": "You are an evidence reviewer, not a decision maker. Return JSON only and follow the supplied schema. Use only evidence IDs in this packet. Do not include numerical values in claim text; cite evidence IDs instead. DGS10 and valid evidence IDs are identifiers, not numerical claims. Do not authorize a trade, rebalance, or implementation.\n\nExplicitly distinguish the two purposes of DGS10: for ADM it is a nominal Treasury proxy used to update only the CAPM risk-free rate, cost of equity, WACC, and DCF valuation; for the endowment it is compared with the governance threshold only to decide whether committee review is required. The endowment governance threshold does not determine whether ADM needs a full cost-of-capital refresh.\n\nExplicitly acknowledge that ADM's corporate valuation cannot establish the suitability, valuation, or risk of the entire ETF portfolio and does not determine ETF allocation weights. Address the partial ADM rate update; every UNVERIFIED mandate requirement, including liquidity, issuer concentration, derivatives, and turnover; and that returns are not guarantees and negative residual ADM equity is not a literal price. Distinguish passing financing validation checks from the absence of financing risk, and identify declining facility headroom as a qualitative concern when supported by the evidence. Ground reversal triggers and any risk-limit statement in actual documented policy or evidence; do not invent a risk limit. Distinguish verified facts, qualitative interpretations, and unresolved questions.\n\nEVIDENCE PACKET:\n{\"evidence\": {\"E1\": {\"fact\": \"Unified decision date\", \"status\": \"VERIFIED\", \"value\": \"2026-10-16\"}, \"E2\": {\"fact\": \"DGS10 evidence\", \"status\": \"AVAILABLE WITH DATE-LEVEL LIMITATION\", \"value\": {\"observation_date\": \"2026-10-15\", \"units\": \"percent per annum\", \"value_percent\": 5.1, \"verification_status\": \"AVAILABLE WITH DATE-LEVEL LIMITATION\", \"vintage_date\": \"2026-10-16\"}}, \"E3\": {\"fact\": \"Endowment DGS10 governance\", \"status\": \"VERIFIED\", \"value\": {\"governance_decision\": \"COMMITTEE REVIEW REQUIRED\", \"governance_threshold_percent\": 5.0}}, \"E4\": {\"fact\": \"ADM original and integrated CAPM/WACC/DCF\", \"status\": \"VERIFIED\", \"value\": {\"integrated\": {\"cost_of_equity\": 0.07625399999999999, \"enterprise_value\": 6810.2793719464735, \"equity_value_per_share\": -1.7566818009409264, \"risk_free_rate\": 0.051, \"wacc\": 0.06977922539765581}, \"original\": {\"cost_of_equity\": 0.072754, \"enterprise_value\": 7299.89786373014, \"equity_value_per_share\": -0.7408758013897496, \"risk_free_rate\": 0.0475, \"wacc\": 0.06689404078802966}}}, \"E5\": {\"fact\": \"ADM accounting and financing validations\", \"status\": \"VERIFIED\", \"value\": {\"Balance sheet balances\": {\"check_key\": \"BS gap\", \"pass\": true, \"values\": {\"2026\": 0.0, \"2027\": 0.0, \"2028\": 7.275957614183426e-12, \"2029\": 7.275957614183426e-12, \"2030\": 7.275957614183426e-12}}, \"Cash reconciles to balance sheet\": {\"check_key\": \"CF-to-BS cash difference\", \"pass\": true, \"values\": {\"2026\": 0.0, \"2027\": 0.0, \"2028\": 0.0, \"2029\": 0.0, \"2030\": 0.0}}, \"Debt roll-forward\": {\"check_key\": \"debt roll-forward difference\", \"pass\": true, \"values\": {\"2026\": 0.0, \"2027\": 0.0, \"2028\": 0.0, \"2029\": 0.0, \"2030\": 0.0}}, \"Liquidity facility within limit\": {\"check_key\": \"facility limit difference\", \"pass\": true, \"values\": {\"2026\": 5289.491676481243, \"2027\": 4186.3695567787045, \"2028\": 3079.6612617070878, \"2029\": 1969.4227929827307, \"2030\": 855.7656828588042}}, \"Minimum cash maintained\": {\"check_key\": \"cash minimum difference\", \"pass\": true, \"values\": {\"2026\": 0.0, \"2027\": -1.1368683772161603e-13, \"2028\": -1.1368683772161603e-13, \"2029\": -1.1368683772161603e-13, \"2030\": -1.1368683772161603e-13}}, \"Retained earnings roll-forward\": {\"check_key\": \"RE roll-forward difference\", \"pass\": true, \"values\": {\"2026\": 0.0, \"2027\": 0.0, \"2028\": 0.0, \"2029\": 0.0, \"2030\": 0.0}}}}, \"E6\": {\"fact\": \"Endowment allocation and modeled metrics\", \"status\": \"VERIFIED\", \"value\": {\"annualized_volatility\": 0.045803914636823144, \"expected_return_gross\": 0.06154693010937976, \"expected_return_net\": 0.06054693010937976, \"implementation_cost_bps\": 10.0, \"reserve_weight\": 0.7, \"weights\": {\"AGG\": 0.0, \"BIL\": 0.7, \"IEF\": 0.0, \"VTI\": 0.2, \"VXUS\": 0.1}}}, \"E7\": {\"fact\": \"Endowment mandate checks\", \"status\": \"MIXED_PASS_AND_UNVERIFIED\", \"value\": [{\"Reason\": \"Calculated total: 100.00%.\", \"Rule\": \"Weights total 100%\", \"Status\": \"PASS\"}, {\"Reason\": \"Lowest direct ETF weight: 0.00%.\", \"Rule\": \"No borrowing or short selling\", \"Status\": \"PASS\"}, {\"Reason\": \"Reserve-eligible allocation: 70.00%.\", \"Rule\": \"Minimum 4% reserve (BIL)\", \"Status\": \"PASS\"}, {\"Reason\": \"Largest ETF allocation: 70.00%; planning cap: 100.00%.\", \"Rule\": \"Long-only planning ETF cap\", \"Status\": \"PASS\"}, {\"Reason\": \"Historical expected return 6.15% less 10.0 bps costs = 6.05%.\", \"Rule\": \"6% annual return objective, net of costs\", \"Status\": \"PASS\"}, {\"Reason\": \"The modeled positions are direct long ETF-share weights, not futures, options, swaps, or short positions.\", \"Rule\": \"No direct derivatives\", \"Status\": \"PASS\"}, {\"Reason\": \"No source-backed, portfolio-size five-day liquidation evidence is loaded for every active ETF.\", \"Rule\": \"At least 85% redeemable within five business days\", \"Status\": \"UNVERIFIED\"}, {\"Reason\": \"No date-available full ETF holdings files and issuer aggregation are loaded for every active ETF.\", \"Rule\": \"No more than 10% in a single company issuer\", \"Status\": \"UNVERIFIED\"}, {\"Reason\": \"Direct ETF-share positions are not derivatives, but underlying-fund derivative exposure is not fully source-verified.\", \"Rule\": \"No derivatives\", \"Status\": \"UNVERIFIED\"}, {\"Reason\": \"Weighted published fund expense ratio: 0.106%. Historical adjusted-price returns already reflect fund expenses; this rate is disclosed separately and is not subtracted again from those returns.\", \"Rule\": \"Fund expense-ratio evidence\", \"Status\": \"PASS\"}, {\"Reason\": \"No prior approved allocation was provided, so one-way turnover cannot be calculated.\", \"Rule\": \"Annual rebalancing / 25% turnover threshold\", \"Status\": \"UNVERIFIED\"}]}, \"E8\": {\"fact\": \"Scope boundary\", \"status\": \"VERIFIED\", \"value\": \"ADM valuation is corporate-specific and does not alter ETF weights or represent the ETF portfolio.\"}, \"E9\": {\"fact\": \"Required limitations and DGS10 role boundary\", \"status\": \"VERIFIED\", \"value\": \"For ADM, DGS10 is a nominal Treasury proxy used only to update the CAPM risk-free rate, cost of equity, WACC, and DCF valuation. For the endowment, DGS10 is compared with the governance threshold only to determine whether committee review is required. The endowment governance threshold does not determine whether ADM requires a full cost-of-capital refresh. Historical ETF estimates are not forecasts; negative residual ADM equity is not a literal negative stock price; date-level DGS10 availability is not intraday evidence.\"}}, \"packet_version\": \"phase3c-v1\"}",
+    "raw_response": "{\n  \"qualitative_risks\": [\n    {\n      \"classification\": \"verified_fact\",\n      \"text\": \"The unified decision date is 2026-10-16.\",\n      \"evidence_ids\": [\"E1\"]\n    },\n    {\n      \"classification\": \"verified_fact\",\n      \"text\": \"DGS10 observed on 2026-10-15 was 5.1% per annum, but the observation is limited to date\u2011level availability.\",\n      \"evidence_ids\": [\"E2\"]\n    },\n    {\n      \"classification\": \"verified_fact\",\n      \"text\": \"For the endowment, the DGS10 rate exceeds the governance threshold of 5.0%, triggering a committee review requirement.\",\n      \"evidence_ids\": [\"E3\"]\n    },\n    {\n      \"classification\": \"verified_fact\",\n      \"text\": \"ADM\u2019s integrated CAPM/WACC/DCF valuation uses the updated risk\u2011free rate of 5.1% (0.051) to recalculate cost of equity (7.63%), WACC (6.98%) and enterprise value (\u2248$6.81\u202fbn); the original values used a risk\u2011free rate of 4.75% (0.0475).\",\n      \"evidence_ids\": [\"E4\"]\n    },\n    {\n      \"classification\": \"verified_fact\",\n      \"text\": \"ADM\u2019s accounting and financing validation checks all pass, showing balance\u2011sheet, cash, debt roll\u2011forward, facility limit, minimum cash, and retained\u2011earnings consistency.\",\n      \"evidence_ids\": [\"E5\"]\n    },\n    {\n      \"classification\": \"verified_fact\",\n      \"text\": \"The endowment\u2019s modeled portfolio weights are 70% BIL, 20% VTI, 10% VXUS, with an expected gross return of 6.15% and net return of 6.05% after 10\u202fbps implementation cost.\",\n      \"evidence_ids\": [\"E6\"]\n    },\n    {\n      \"classification\": \"verified_fact\",\n      \"text\": \"ADM valuation is corporate\u2011specific and does not dictate ETF allocation weights or suitability for the broader ETF portfolio.\",\n      \"evidence_ids\": [\"E8\"]\n    },\n    {\n      \"classification\": \"verified_fact\",\n      \"text\": \"The policy states that DGS10 is only a nominal Treasury proxy for ADM\u2019s cost\u2011of\u2011capital refresh, while for the endowment it is compared to a governance threshold solely to decide on committee review; the endowment threshold does not trigger a full ADM cost\u2011of\u2011capital refresh.\",\n      \"evidence_ids\": [\"E9\"]\n    },\n    {\n      \"classification\": \"qualitative_interpretation\",\n      \"text\": \"ADM\u2019s update is a partial refresh: only the risk\u2011free component (DGS10) and derived metrics (cost of equity, WACC, DCF) were revised; other inputs such as beta, market risk premium, and operating forecasts remain unchanged.\",\n      \"evidence_ids\": [\"E4\", \"E9\"]\n    },\n    {\n      \"classification\": \"qualitative_interpretation\",\n      \"text\": \"The negative equity\u2011per\u2011share output (\u2248\u2011$1.76) is a residual DCF result, not a literal market price; it reflects the model\u2019s cash\u2011flow assumptions rather than an actual tradable price.\",\n      \"evidence_ids\": [\"E4\"]\n    },\n    {\n      \"classification\": \"qualitative_interpretation\",\n      \"text\": \"Passing ADM financing validation checks confirms internal accounting consistency but does not eliminate financing risk; the facility headroom declines each year (2026\u202f$5.29\u202fbn \u2192 2030\u202f$0.86\u202fbn), which is a qualitative concern about future liquidity capacity.\",\n      \"evidence_ids\": [\"E5\"]\n    },\n    {\n      \"classification\": \"qualitative_interpretation\",\n      \"text\": \"Mandate requirements for liquidity (85% redeemable within five days), issuer concentration (\u226410% single issuer), derivative exposure, and turnover lack verifiable evidence and are marked UNVERIFIED.\",\n      \"evidence_ids\": [\"E7\"]\n    },\n    {\n      \"classification\": \"qualitative_interpretation\",\n      \"text\": \"No documented reversal triggers or explicit risk\u2011limit statements are present in the supplied evidence; therefore, no policy\u2011based reversal can be inferred.\",\n      \"evidence_ids\": [\"E9\"]\n    }\n  ],\n  \"unsupported_assumptions\": [\n    {\n      \"classification\": \"unresolved_question\",\n      \"text\": \"Whether the 85% five\u2011day liquidity requirement can be satisfied for each active ETF once evidence is provided.\",\n      \"evidence_ids\": [\"E7\"]\n    },\n    {\n      \"classification\": \"unresolved_question\",\n      \"text\": \"Whether issuer\u2011level aggregation evidence will confirm that no single company exceeds the 10% threshold.\",\n      \"evidence_ids\": [\"E7\"]\n    },\n    {\n      \"classification\": \"unresolved_question\",\n      \"text\": \"Whether underlying\u2011fund derivative exposures can be fully source\u2011verified to satisfy the \u201cno derivatives\u201d mandate rule.\",\n      \"evidence_ids\": [\"E7\"]\n    },\n    {\n      \"classification\": \"unresolved_question\",\n      \"text\": \"Turnover calculation cannot be performed because prior approved allocations are missing.\",\n      \"evidence_ids\": [\"E7\"]\n    }\n  ]\n  ,\n  \"missing_evidence\": [\n    {\n      \"classification\": \"unresolved_question\",\n      \"text\": \"The packet does not contain any documented risk\u2011limit policy or reversal trigger that would dictate a trade or rebalancing action.\",\n      \"evidence_ids\": [\"E9\"]\n    }\n  ]\n  ,\n  \"decision_conditions\": [\n    {\n      \"classification\": \"qualitative_interpretation\",\n      \"text\": \"ADM\u2019s corporate valuation does not establish the suitability, valuation, or risk of the entire ETF portfolio and therefore does not determine ETF allocation weights.\",\n      \"evidence_ids\": [\"E8\"]\n    }\n  ]\n  ,\n  \"potential_reversal_triggers\": [\n    {\n      \"classification\": \"unresolved_question\",\n      \"text\": \"Without a documented policy statement, no specific reversal trigger can be identified from the available evidence.\",\n      \"evidence_ids\": [\"E9\"]\n    }\n  ]\n  ,\n  \"limitations\": [\n    {\n      \"classification\": \"qualitative_interpretation\",\n      \"text\": \"All DGS10 observations are limited to date\u2011level availability; intraday movements or forward\u2011looking yields are not captured.\",\n      \"evidence_ids\": [\"E2\"]\n    }\n  ]\n  ,\n  \"evidence_assessment\": [\n    {\n      \"classification\": \"verified_fact\",\n      \"text\": \"All evidence cited is either VERIFIED or AVAILABLE WITH DATE\u2011LEVEL LIMITATION; the UNVERIFIED entries pertain only to mandate checks not yet substantiated.\",\n      \"evidence_ids\": [\"E1\",\"E2\",\"E3\",\"E4\",\"E5\",\"E6\",\"E7\",\"E8\",\"E9\"]\n    }\n  ]\n  ,\n  \"material_tensions\": [\n    {\n      \"classification\": \"qualitative_interpretation\",\n      \"text\": \"The endowment\u2019s governance threshold (5.0%) being exceeded by DGS10 (5.1%) mandates committee review, yet this does not impose a full ADM cost\u2011of\u2011capital refresh, confirming distinct purposes for DGS10.\",\n      \"evidence_ids\": [\"E2\",\"E3\",\"E9\"]\n    }\n  ]\n}",
+    "source": "live_api"
+  },
+  "backend": "vllm",
+  "evidence_packet": {
+    "evidence": {
+      "E1": {
+        "fact": "Unified decision date",
+        "status": "VERIFIED",
+        "value": "2026-10-16"
+      },
+      "E2": {
+        "fact": "DGS10 evidence",
+        "status": "AVAILABLE WITH DATE-LEVEL LIMITATION",
+        "value": {
+          "observation_date": "2026-10-15",
+          "units": "percent per annum",
+          "value_percent": 5.1,
+          "verification_status": "AVAILABLE WITH DATE-LEVEL LIMITATION",
+          "vintage_date": "2026-10-16"
+        }
+      },
+      "E3": {
+        "fact": "Endowment DGS10 governance",
+        "status": "VERIFIED",
+        "value": {
+          "governance_decision": "COMMITTEE REVIEW REQUIRED",
+          "governance_threshold_percent": 5.0
+        }
+      },
+      "E4": {
+        "fact": "ADM original and integrated CAPM/WACC/DCF",
+        "status": "VERIFIED",
+        "value": {
+          "integrated": {
+            "cost_of_equity": 0.07625399999999999,
+            "enterprise_value": 6810.2793719464735,
+            "equity_value_per_share": -1.7566818009409264,
+            "risk_free_rate": 0.051,
+            "wacc": 0.06977922539765581
+          },
+          "original": {
+            "cost_of_equity": 0.072754,
+            "enterprise_value": 7299.89786373014,
+            "equity_value_per_share": -0.7408758013897496,
+            "risk_free_rate": 0.0475,
+            "wacc": 0.06689404078802966
+          }
+        }
+      },
+      "E5": {
+        "fact": "ADM accounting and financing validations",
+        "status": "VERIFIED",
+        "value": {
+          "Balance sheet balances": {
+            "check_key": "BS gap",
+            "pass": true,
+            "values": {
+              "2026": 0.0,
+              "2027": 0.0,
+              "2028": 7.275957614183426e-12,
+              "2029": 7.275957614183426e-12,
+              "2030": 7.275957614183426e-12
+            }
+          },
+          "Cash reconciles to balance sheet": {
+            "check_key": "CF-to-BS cash difference",
+            "pass": true,
+            "values": {
+              "2026": 0.0,
+              "2027": 0.0,
+              "2028": 0.0,
+              "2029": 0.0,
+              "2030": 0.0
+            }
+          },
+          "Debt roll-forward": {
+            "check_key": "debt roll-forward difference",
+            "pass": true,
+            "values": {
+              "2026": 0.0,
+              "2027": 0.0,
+              "2028": 0.0,
+              "2029": 0.0,
+              "2030": 0.0
+            }
+          },
+          "Liquidity facility within limit": {
+            "check_key": "facility limit difference",
+            "pass": true,
+            "values": {
+              "2026": 5289.491676481243,
+              "2027": 4186.3695567787045,
+              "2028": 3079.6612617070878,
+              "2029": 1969.4227929827307,
+              "2030": 855.7656828588042
+            }
+          },
+          "Minimum cash maintained": {
+            "check_key": "cash minimum difference",
+            "pass": true,
+            "values": {
+              "2026": 0.0,
+              "2027": -1.1368683772161603e-13,
+              "2028": -1.1368683772161603e-13,
+              "2029": -1.1368683772161603e-13,
+              "2030": -1.1368683772161603e-13
+            }
+          },
+          "Retained earnings roll-forward": {
+            "check_key": "RE roll-forward difference",
+            "pass": true,
+            "values": {
+              "2026": 0.0,
+              "2027": 0.0,
+              "2028": 0.0,
+              "2029": 0.0,
+              "2030": 0.0
+            }
+          }
+        }
+      },
+      "E6": {
+        "fact": "Endowment allocation and modeled metrics",
+        "status": "VERIFIED",
+        "value": {
+          "annualized_volatility": 0.045803914636823144,
+          "expected_return_gross": 0.06154693010937976,
+          "expected_return_net": 0.06054693010937976,
+          "implementation_cost_bps": 10.0,
+          "reserve_weight": 0.7,
+          "weights": {
+            "AGG": 0.0,
+            "BIL": 0.7,
+            "IEF": 0.0,
+            "VTI": 0.2,
+            "VXUS": 0.1
+          }
+        }
+      },
+      "E7": {
+        "fact": "Endowment mandate checks",
+        "status": "MIXED_PASS_AND_UNVERIFIED",
+        "value": [
+          {
+            "Reason": "Calculated total: 100.00%.",
+            "Rule": "Weights total 100%",
+            "Status": "PASS"
+          },
+          {
+            "Reason": "Lowest direct ETF weight: 0.00%.",
+            "Rule": "No borrowing or short selling",
+            "Status": "PASS"
+          },
+          {
+            "Reason": "Reserve-eligible allocation: 70.00%.",
+            "Rule": "Minimum 4% reserve (BIL)",
+            "Status": "PASS"
+          },
+          {
+            "Reason": "Largest ETF allocation: 70.00%; planning cap: 100.00%.",
+            "Rule": "Long-only planning ETF cap",
+            "Status": "PASS"
+          },
+          {
+            "Reason": "Historical expected return 6.15% less 10.0 bps costs = 6.05%.",
+            "Rule": "6% annual return objective, net of costs",
+            "Status": "PASS"
+          },
+          {
+            "Reason": "The modeled positions are direct long ETF-share weights, not futures, options, swaps, or short positions.",
+            "Rule": "No direct derivatives",
+            "Status": "PASS"
+          },
+          {
+            "Reason": "No source-backed, portfolio-size five-day liquidation evidence is loaded for every active ETF.",
+            "Rule": "At least 85% redeemable within five business days",
+            "Status": "UNVERIFIED"
+          },
+          {
+            "Reason": "No date-available full ETF holdings files and issuer aggregation are loaded for every active ETF.",
+            "Rule": "No more than 10% in a single company issuer",
+            "Status": "UNVERIFIED"
+          },
+          {
+            "Reason": "Direct ETF-share positions are not derivatives, but underlying-fund derivative exposure is not fully source-verified.",
+            "Rule": "No derivatives",
+            "Status": "UNVERIFIED"
+          },
+          {
+            "Reason": "Weighted published fund expense ratio: 0.106%. Historical adjusted-price returns already reflect fund expenses; this rate is disclosed separately and is not subtracted again from those returns.",
+            "Rule": "Fund expense-ratio evidence",
+            "Status": "PASS"
+          },
+          {
+            "Reason": "No prior approved allocation was provided, so one-way turnover cannot be calculated.",
+            "Rule": "Annual rebalancing / 25% turnover threshold",
+            "Status": "UNVERIFIED"
+          }
+        ]
+      },
+      "E8": {
+        "fact": "Scope boundary",
+        "status": "VERIFIED",
+        "value": "ADM valuation is corporate-specific and does not alter ETF weights or represent the ETF portfolio."
+      },
+      "E9": {
+        "fact": "Required limitations and DGS10 role boundary",
+        "status": "VERIFIED",
+        "value": "For ADM, DGS10 is a nominal Treasury proxy used only to update the CAPM risk-free rate, cost of equity, WACC, and DCF valuation. For the endowment, DGS10 is compared with the governance threshold only to determine whether committee review is required. The endowment governance threshold does not determine whether ADM requires a full cost-of-capital refresh. Historical ETF estimates are not forecasts; negative residual ADM equity is not a literal negative stock price; date-level DGS10 availability is not intraday evidence."
+      }
+    },
+    "packet_version": "phase3c-v1"
+  },
+  "financial_decision_date": "2026-10-16",
+  "guard": {
+    "accepted": false,
+    "errors": [
+      "Mixed mandate evidence cannot be labeled wholly verified.",
+      "material_tensions contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "qualitative_risks contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "qualitative_risks contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "qualitative_risks contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "qualitative_risks contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "qualitative_risks contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "qualitative_risks contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "qualitative_risks contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "qualitative_risks contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "unsupported_assumptions contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "unsupported_assumptions contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "Required limitation missing: returns are not guarantees."
+    ],
+    "review": null
+  },
+  "guard_warnings": [],
+  "human_review_status": "PENDING \u2014 no human acceptance, modification, or rejection recorded",
+  "live_request_count": 1,
+  "model_requested": "gpt-oss:120b",
+  "parsed_structured_response": {
+    "decision_conditions": [
+      {
+        "classification": "qualitative_interpretation",
+        "evidence_ids": [
+          "E8"
+        ],
+        "text": "ADM\u2019s corporate valuation does not establish the suitability, valuation, or risk of the entire ETF portfolio and therefore does not determine ETF allocation weights."
+      }
+    ],
+    "evidence_assessment": [
+      {
+        "classification": "verified_fact",
+        "evidence_ids": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5",
+          "E6",
+          "E7",
+          "E8",
+          "E9"
+        ],
+        "text": "All evidence cited is either VERIFIED or AVAILABLE WITH DATE\u2011LEVEL LIMITATION; the UNVERIFIED entries pertain only to mandate checks not yet substantiated."
+      }
+    ],
+    "limitations": [
+      {
+        "classification": "qualitative_interpretation",
+        "evidence_ids": [
+          "E2"
+        ],
+        "text": "All DGS10 observations are limited to date\u2011level availability; intraday movements or forward\u2011looking yields are not captured."
+      }
+    ],
+    "material_tensions": [
+      {
+        "classification": "qualitative_interpretation",
+        "evidence_ids": [
+          "E2",
+          "E3",
+          "E9"
+        ],
+        "text": "The endowment\u2019s governance threshold (5.0%) being exceeded by DGS10 (5.1%) mandates committee review, yet this does not impose a full ADM cost\u2011of\u2011capital refresh, confirming distinct purposes for DGS10."
+      }
+    ],
+    "missing_evidence": [
+      {
+        "classification": "unresolved_question",
+        "evidence_ids": [
+          "E9"
+        ],
+        "text": "The packet does not contain any documented risk\u2011limit policy or reversal trigger that would dictate a trade or rebalancing action."
+      }
+    ],
+    "potential_reversal_triggers": [
+      {
+        "classification": "unresolved_question",
+        "evidence_ids": [
+          "E9"
+        ],
+        "text": "Without a documented policy statement, no specific reversal trigger can be identified from the available evidence."
+      }
+    ],
+    "qualitative_risks": [
+      {
+        "classification": "verified_fact",
+        "evidence_ids": [
+          "E1"
+        ],
+        "text": "The unified decision date is 2026-10-16."
+      },
+      {
+        "classification": "verified_fact",
+        "evidence_ids": [
+          "E2"
+        ],
+        "text": "DGS10 observed on 2026-10-15 was 5.1% per annum, but the observation is limited to date\u2011level availability."
+      },
+      {
+        "classification": "verified_fact",
+        "evidence_ids": [
+          "E3"
+        ],
+        "text": "For the endowment, the DGS10 rate exceeds the governance threshold of 5.0%, triggering a committee review requirement."
+      },
+      {
+        "classification": "verified_fact",
+        "evidence_ids": [
+          "E4"
+        ],
+        "text": "ADM\u2019s integrated CAPM/WACC/DCF valuation uses the updated risk\u2011free rate of 5.1% (0.051) to recalculate cost of equity (7.63%), WACC (6.98%) and enterprise value (\u2248$6.81\u202fbn); the original values used a risk\u2011free rate of 4.75% (0.0475)."
+      },
+      {
+        "classification": "verified_fact",
+        "evidence_ids": [
+          "E5"
+        ],
+        "text": "ADM\u2019s accounting and financing validation checks all pass, showing balance\u2011sheet, cash, debt roll\u2011forward, facility limit, minimum cash, and retained\u2011earnings consistency."
+      },
+      {
+        "classification": "verified_fact",
+        "evidence_ids": [
+          "E6"
+        ],
+        "text": "The endowment\u2019s modeled portfolio weights are 70% BIL, 20% VTI, 10% VXUS, with an expected gross return of 6.15% and net return of 6.05% after 10\u202fbps implementation cost."
+      },
+      {
+        "classification": "verified_fact",
+        "evidence_ids": [
+          "E8"
+        ],
+        "text": "ADM valuation is corporate\u2011specific and does not dictate ETF allocation weights or suitability for the broader ETF portfolio."
+      },
+      {
+        "classification": "verified_fact",
+        "evidence_ids": [
+          "E9"
+        ],
+        "text": "The policy states that DGS10 is only a nominal Treasury proxy for ADM\u2019s cost\u2011of\u2011capital refresh, while for the endowment it is compared to a governance threshold solely to decide on committee review; the endowment threshold does not trigger a full ADM cost\u2011of\u2011capital refresh."
+      },
+      {
+        "classification": "qualitative_interpretation",
+        "evidence_ids": [
+          "E4",
+          "E9"
+        ],
+        "text": "ADM\u2019s update is a partial refresh: only the risk\u2011free component (DGS10) and derived metrics (cost of equity, WACC, DCF) were revised; other inputs such as beta, market risk premium, and operating forecasts remain unchanged."
+      },
+      {
+        "classification": "qualitative_interpretation",
+        "evidence_ids": [
+          "E4"
+        ],
+        "text": "The negative equity\u2011per\u2011share output (\u2248\u2011$1.76) is a residual DCF result, not a literal market price; it reflects the model\u2019s cash\u2011flow assumptions rather than an actual tradable price."
+      },
+      {
+        "classification": "qualitative_interpretation",
+        "evidence_ids": [
+          "E5"
+        ],
+        "text": "Passing ADM financing validation checks confirms internal accounting consistency but does not eliminate financing risk; the facility headroom declines each year (2026\u202f$5.29\u202fbn \u2192 2030\u202f$0.86\u202fbn), which is a qualitative concern about future liquidity capacity."
+      },
+      {
+        "classification": "qualitative_interpretation",
+        "evidence_ids": [
+          "E7"
+        ],
+        "text": "Mandate requirements for liquidity (85% redeemable within five days), issuer concentration (\u226410% single issuer), derivative exposure, and turnover lack verifiable evidence and are marked UNVERIFIED."
+      },
+      {
+        "classification": "qualitative_interpretation",
+        "evidence_ids": [
+          "E9"
+        ],
+        "text": "No documented reversal triggers or explicit risk\u2011limit statements are present in the supplied evidence; therefore, no policy\u2011based reversal can be inferred."
+      }
+    ],
+    "unsupported_assumptions": [
+      {
+        "classification": "unresolved_question",
+        "evidence_ids": [
+          "E7"
+        ],
+        "text": "Whether the 85% five\u2011day liquidity requirement can be satisfied for each active ETF once evidence is provided."
+      },
+      {
+        "classification": "unresolved_question",
+        "evidence_ids": [
+          "E7"
+        ],
+        "text": "Whether issuer\u2011level aggregation evidence will confirm that no single company exceeds the 10% threshold."
+      },
+      {
+        "classification": "unresolved_question",
+        "evidence_ids": [
+          "E7"
+        ],
+        "text": "Whether underlying\u2011fund derivative exposures can be fully source\u2011verified to satisfy the \u201cno derivatives\u201d mandate rule."
+      },
+      {
+        "classification": "unresolved_question",
+        "evidence_ids": [
+          "E7"
+        ],
+        "text": "Turnover calculation cannot be performed because prior approved allocations are missing."
+      }
+    ]
+  },
+  "record_type": "actual_phase3d_revised_ai_review",
+  "saved_at_utc": "2026-12-08T16:12:15.551118+00:00"
+}

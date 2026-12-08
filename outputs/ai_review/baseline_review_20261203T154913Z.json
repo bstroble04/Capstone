@@ -1,0 +1,235 @@
+{
+  "api_response": {
+    "interaction_date_utc": "2026-12-03T15:49:13.642789+00:00",
+    "model": "gpt-oss:120b",
+    "prompt": "You are an evidence reviewer, not a decision maker. Return JSON only and follow the supplied schema. Use only evidence IDs in this packet. Do not include numbers in claim text; cite evidence IDs instead. Do not authorize a trade, rebalance, or implementation. Explicitly address the partial ADM rate update, mandate UNVERIFIED states, the fact that ADM does not represent the ETF portfolio, that returns are not guarantees, and that negative modeled residual equity is not a literal stock price. Distinguish verified facts, qualitative interpretations, and unresolved questions.\n\nEVIDENCE PACKET:\n{\"evidence\": {\"E1\": {\"fact\": \"Unified decision date\", \"status\": \"VERIFIED\", \"value\": \"2026-10-16\"}, \"E2\": {\"fact\": \"DGS10 evidence\", \"status\": \"AVAILABLE WITH DATE-LEVEL LIMITATION\", \"value\": {\"observation_date\": \"2026-10-15\", \"units\": \"percent per annum\", \"value_percent\": 5.1, \"verification_status\": \"AVAILABLE WITH DATE-LEVEL LIMITATION\", \"vintage_date\": \"2026-10-16\"}}, \"E3\": {\"fact\": \"DGS10 governance\", \"status\": \"VERIFIED\", \"value\": {\"governance_decision\": \"COMMITTEE REVIEW REQUIRED\", \"governance_threshold_percent\": 5.0}}, \"E4\": {\"fact\": \"ADM original and integrated CAPM/WACC/DCF\", \"status\": \"VERIFIED\", \"value\": {\"integrated\": {\"cost_of_equity\": 0.07625399999999999, \"enterprise_value\": 6810.2793719464735, \"equity_value_per_share\": -1.7566818009409264, \"risk_free_rate\": 0.051, \"wacc\": 0.06977922539765581}, \"original\": {\"cost_of_equity\": 0.072754, \"enterprise_value\": 7299.89786373014, \"equity_value_per_share\": -0.7408758013897496, \"risk_free_rate\": 0.0475, \"wacc\": 0.06689404078802966}}}, \"E5\": {\"fact\": \"ADM accounting and financing validations\", \"status\": \"VERIFIED\", \"value\": {\"Balance sheet balances\": {\"check_key\": \"BS gap\", \"pass\": true, \"values\": {\"2026\": 0.0, \"2027\": 0.0, \"2028\": 7.275957614183426e-12, \"2029\": 7.275957614183426e-12, \"2030\": 7.275957614183426e-12}}, \"Cash reconciles to balance sheet\": {\"check_key\": \"CF-to-BS cash difference\", \"pass\": true, \"values\": {\"2026\": 0.0, \"2027\": 0.0, \"2028\": 0.0, \"2029\": 0.0, \"2030\": 0.0}}, \"Debt roll-forward\": {\"check_key\": \"debt roll-forward difference\", \"pass\": true, \"values\": {\"2026\": 0.0, \"2027\": 0.0, \"2028\": 0.0, \"2029\": 0.0, \"2030\": 0.0}}, \"Liquidity facility within limit\": {\"check_key\": \"facility limit difference\", \"pass\": true, \"values\": {\"2026\": 5289.491676481243, \"2027\": 4186.3695567787045, \"2028\": 3079.6612617070878, \"2029\": 1969.4227929827307, \"2030\": 855.7656828588042}}, \"Minimum cash maintained\": {\"check_key\": \"cash minimum difference\", \"pass\": true, \"values\": {\"2026\": 0.0, \"2027\": -1.1368683772161603e-13, \"2028\": -1.1368683772161603e-13, \"2029\": -1.1368683772161603e-13, \"2030\": -1.1368683772161603e-13}}, \"Retained earnings roll-forward\": {\"check_key\": \"RE roll-forward difference\", \"pass\": true, \"values\": {\"2026\": 0.0, \"2027\": 0.0, \"2028\": 0.0, \"2029\": 0.0, \"2030\": 0.0}}}}, \"E6\": {\"fact\": \"Endowment allocation and modeled metrics\", \"status\": \"VERIFIED\", \"value\": {\"annualized_volatility\": 0.045803914636823144, \"expected_return_gross\": 0.06154693010937976, \"expected_return_net\": 0.06054693010937976, \"implementation_cost_bps\": 10.0, \"reserve_weight\": 0.7, \"weights\": {\"AGG\": 0.0, \"BIL\": 0.7, \"IEF\": 0.0, \"VTI\": 0.2, \"VXUS\": 0.1}}}, \"E7\": {\"fact\": \"Endowment mandate checks\", \"status\": \"MIXED_PASS_AND_UNVERIFIED\", \"value\": [{\"Reason\": \"Calculated total: 100.00%.\", \"Rule\": \"Weights total 100%\", \"Status\": \"PASS\"}, {\"Reason\": \"Lowest direct ETF weight: 0.00%.\", \"Rule\": \"No borrowing or short selling\", \"Status\": \"PASS\"}, {\"Reason\": \"Reserve-eligible allocation: 70.00%.\", \"Rule\": \"Minimum 4% reserve (BIL)\", \"Status\": \"PASS\"}, {\"Reason\": \"Largest ETF allocation: 70.00%; planning cap: 100.00%.\", \"Rule\": \"Long-only planning ETF cap\", \"Status\": \"PASS\"}, {\"Reason\": \"Historical expected return 6.15% less 10.0 bps costs = 6.05%.\", \"Rule\": \"6% annual return objective, net of costs\", \"Status\": \"PASS\"}, {\"Reason\": \"The modeled positions are direct long ETF-share weights, not futures, options, swaps, or short positions.\", \"Rule\": \"No direct derivatives\", \"Status\": \"PASS\"}, {\"Reason\": \"No source-backed, portfolio-size five-day liquidation evidence is loaded for every active ETF.\", \"Rule\": \"At least 85% redeemable within five business days\", \"Status\": \"UNVERIFIED\"}, {\"Reason\": \"No date-available full ETF holdings files and issuer aggregation are loaded for every active ETF.\", \"Rule\": \"No more than 10% in a single company issuer\", \"Status\": \"UNVERIFIED\"}, {\"Reason\": \"Direct ETF-share positions are not derivatives, but underlying-fund derivative exposure is not fully source-verified.\", \"Rule\": \"No derivatives\", \"Status\": \"UNVERIFIED\"}, {\"Reason\": \"Weighted published fund expense ratio: 0.106%. Historical adjusted-price returns already reflect fund expenses; this rate is disclosed separately and is not subtracted again from those returns.\", \"Rule\": \"Fund expense-ratio evidence\", \"Status\": \"PASS\"}, {\"Reason\": \"No prior approved allocation was provided, so one-way turnover cannot be calculated.\", \"Rule\": \"Annual rebalancing / 25% turnover threshold\", \"Status\": \"UNVERIFIED\"}]}, \"E8\": {\"fact\": \"Scope boundary\", \"status\": \"VERIFIED\", \"value\": \"ADM valuation is corporate-specific and does not alter ETF weights or represent the ETF portfolio.\"}, \"E9\": {\"fact\": \"Required limitations\", \"status\": \"VERIFIED\", \"value\": \"DGS10 is a partial nominal Treasury proxy, not a complete cost-of-capital refresh; historical ETF estimates are not forecasts; negative residual ADM equity is not a literal negative stock price; date-level DGS10 availability is not intraday evidence.\"}}, \"packet_version\": \"phase3-v1\"}",
+    "raw_response": "{\n  \"missing_evidence\": [\n    {\n      \"classification\": \"verified_fact\",\n      \"text\": \"Unified decision date is recorded.\",\n      \"evidence_ids\": [\"E1\"]\n    },\n    {\n      \"classification\": \"verified_fact\",\n      \"text\": \"DGS10 observation is available with a date\u2011level limitation.\",\n      \"evidence_ids\": [\"E2\"]\n    },\n    {\n      \"classification\": \"verified_fact\",\n      \"text\": \"DGS10 governance requires committee review and a threshold.\",\n      \"evidence_ids\": [\"E3\"]\n    },\n    {\n      \"classification\": \"verified_fact\",\n      \"text\": \"ADM integrated model provides cost of equity, enterprise value, equity value per share, risk\u2011free rate, and WACC.\",\n      \"evidence_ids\": [\"E4\"]\n    },\n    {\n      \"classification\": \"verified_fact\",\n      \"text\": \"ADM original model provides cost of equity, enterprise value, equity value per share, risk\u2011free rate, and WACC.\",\n      \"evidence_ids\": [\"E4\"]\n    },\n    {\n      \"classification\": \"verified_fact\",\n      \"text\": \"All accounting and financing validations pass for balance sheet, cash, debt roll\u2011forward, liquidity facility, minimum cash, and retained earnings.\",\n      \"evidence_ids\": [\"E5\"]\n    },\n    {\n      \"classification\": \"verified_fact\",\n      \"text\": \"Endowment allocation weights sum to one hundred percent with reserve, equity, and international components as specified.\",\n      \"evidence_ids\": [\"E6\"]\n    },\n    {\n      \"classification\": \"verified_fact\",\n      \"text\": \"Scope boundary states ADM valuation is corporate\u2011specific and does not alter ETF weights.\",\n      \"evidence_ids\": [\"E8\"]\n    },\n    {\n      \"classification\": \"verified_fact\",\n      \"text\": \"Required limitations note that DGS10 is a partial nominal Treasury proxy, negative residual ADM equity is not a literal negative stock price, and DGS10 date\u2011level availability is not intraday evidence.\",\n      \"evidence_ids\": [\"E9\"]\n    },\n    {\n      \"classification\": \"qualitative_interpretation\",\n      \"text\": \"The ADM rate update is partial; it refreshes certain cost\u2011of\u2011capital inputs but does not constitute a full revaluation of the ETF portfolio.\",\n      \"evidence_ids\": [\"E4\", \"E9\"]\n    },\n    {\n      \"classification\": \"qualitative_interpretation\",\n      \"text\": \"Mandate compliance checks contain several UNVERIFIED items, indicating that source\u2011backed evidence for liquidity, issuer concentration, and derivative exposure is missing, which may affect risk assessment.\",\n      \"evidence_ids\": [\"E7\"]\n    },\n    {\n      \"classification\": \"qualitative_interpretation\",\n      \"text\": \"Because ADM valuation is scoped to the corporate entity, it should not be interpreted as describing the performance or valuation of the underlying ETF holdings.\",\n      \"evidence_ids\": [\"E8\"]\n    },\n    {\n      \"classification\": \"qualitative_interpretation\",\n      \"text\": \"The expected return figures are model\u2011based projections and not guarantees of future performance.\",\n      \"evidence_ids\": [\"E6\"]\n    },\n    {\n      \"classification\": \"qualitative_interpretation\",\n      \"text\": \"The negative equity\u2011per\u2011share result from the ADM model reflects a residual theoretical value in the valuation framework, not an actual negative market price for any security.\",\n      \"evidence_ids\": [\"E4\", \"E9\"]\n    },\n    {\n      \"classification\": \"unresolved_question\",\n      \"text\": \"Whether the partial DGS10 update satisfies the governance threshold for a full cost\u2011of\u2011capital refresh.\",\n      \"evidence_ids\": [\"E2\", \"E3\"]\n    },\n    {\n      \"classification\": \"unresolved_question\",\n      \"text\": \"How the UNVERIFIED mandate items (liquidity, issuer concentration, derivative exposure) will be satisfied before any implementation.\",\n      \"evidence_ids\": [\"E7\"]\n    },\n    {\n      \"classification\": \"unresolved_question\",\n      \"text\": \"What impact, if any, the negative residual equity value has on downstream allocation calculations or risk metrics.\",\n      \"evidence_ids\": [\"E4\", \"E9\"]\n    }\n  ]\n  ,\n  \"decision_conditions\": [\n    {\n      \"classification\": \"unresolved_question\",\n      \"text\": \"Partial ADM rate update does not fully refresh the cost\u2011of\u2011capital model; further clarification is needed before proceeding.\"\n    ,\n      \"evidence_ids\": [\"E4\",\"E9\"]\n    },\n    {\n      \"classification\": \"unresolved_question\",\n      \"text\": \"Mandate UNVERIFIED states must be resolved to meet compliance standards.\",\n      \"evidence_ids\": [\"E7\"]\n    }\n  ]\n  ,\n  \"potential_reversal_triggers\": [\n    {\n      \"classification\": \"unresolved_question\",\n      \"text\": \"If the negative residual equity is interpreted as a literal price, it could trigger a risk\u2011limit breach.\",\n      \"evidence_ids\": [\"E4\",\"E9\"]\n    }\n  ]\n  ,\n  \"limitations\": [\n    {\n      \"classification\": \"verified_fact\",\n      \"text\": \"Returns are model projections and not guaranteed outcomes.\",\n      \"evidence_ids\": [\"E6\"]\n    },\n    {\n      \"classification\": \"verified_fact\",\n      \"text\": \"Negative modeled residual equity is not a literal stock price.\",\n      \"evidence_ids\": [\"E9\"]\n    }\n  ]\n  ,\n  \"evidence_assessment\": [\n    {\n      \"classification\": \"verified_fact\",\n      \"text\": \"All financial reconciliations pass verification.\",\n      \"evidence_ids\": [\"E5\"]\n    }\n  ]\n  ,\n  \"material_tensions\": [\n    {\n      \"classification\": \"qualitative_interpretation\",\n      \"text\": \"Partial DGS10 data limits the robustness of the cost\u2011of\u2011capital refresh.\",\n      \"evidence_ids\": [\"E2\",\"E3\"]\n    }\n  ]\n  ,\n  \"qualitative_risks\": [\n    {\n      \"classification\": \"qualitative_interpretation\",\n      \"text\": \"UNVERIFIED mandate elements introduce compliance uncertainty.\",\n      \"evidence_ids\": [\"E7\"]\n    }\n  ]\n  ,\n  \"unsupported_assumptions\": [\n    {\n      \"classification\": \"unresolved_question\",\n      \"text\": \"Assumption that ADM results can be directly mapped to ETF portfolio performance remains unsupported.\",\n      \"evidence_ids\": [\"E8\"]\n    }\n  ]\n}",
+    "source": "live_api"
+  },
+  "evidence_packet": {
+    "evidence": {
+      "E1": {
+        "fact": "Unified decision date",
+        "status": "VERIFIED",
+        "value": "2026-10-16"
+      },
+      "E2": {
+        "fact": "DGS10 evidence",
+        "status": "AVAILABLE WITH DATE-LEVEL LIMITATION",
+        "value": {
+          "observation_date": "2026-10-15",
+          "units": "percent per annum",
+          "value_percent": 5.1,
+          "verification_status": "AVAILABLE WITH DATE-LEVEL LIMITATION",
+          "vintage_date": "2026-10-16"
+        }
+      },
+      "E3": {
+        "fact": "DGS10 governance",
+        "status": "VERIFIED",
+        "value": {
+          "governance_decision": "COMMITTEE REVIEW REQUIRED",
+          "governance_threshold_percent": 5.0
+        }
+      },
+      "E4": {
+        "fact": "ADM original and integrated CAPM/WACC/DCF",
+        "status": "VERIFIED",
+        "value": {
+          "integrated": {
+            "cost_of_equity": 0.07625399999999999,
+            "enterprise_value": 6810.2793719464735,
+            "equity_value_per_share": -1.7566818009409264,
+            "risk_free_rate": 0.051,
+            "wacc": 0.06977922539765581
+          },
+          "original": {
+            "cost_of_equity": 0.072754,
+            "enterprise_value": 7299.89786373014,
+            "equity_value_per_share": -0.7408758013897496,
+            "risk_free_rate": 0.0475,
+            "wacc": 0.06689404078802966
+          }
+        }
+      },
+      "E5": {
+        "fact": "ADM accounting and financing validations",
+        "status": "VERIFIED",
+        "value": {
+          "Balance sheet balances": {
+            "check_key": "BS gap",
+            "pass": true,
+            "values": {
+              "2026": 0.0,
+              "2027": 0.0,
+              "2028": 7.275957614183426e-12,
+              "2029": 7.275957614183426e-12,
+              "2030": 7.275957614183426e-12
+            }
+          },
+          "Cash reconciles to balance sheet": {
+            "check_key": "CF-to-BS cash difference",
+            "pass": true,
+            "values": {
+              "2026": 0.0,
+              "2027": 0.0,
+              "2028": 0.0,
+              "2029": 0.0,
+              "2030": 0.0
+            }
+          },
+          "Debt roll-forward": {
+            "check_key": "debt roll-forward difference",
+            "pass": true,
+            "values": {
+              "2026": 0.0,
+              "2027": 0.0,
+              "2028": 0.0,
+              "2029": 0.0,
+              "2030": 0.0
+            }
+          },
+          "Liquidity facility within limit": {
+            "check_key": "facility limit difference",
+            "pass": true,
+            "values": {
+              "2026": 5289.491676481243,
+              "2027": 4186.3695567787045,
+              "2028": 3079.6612617070878,
+              "2029": 1969.4227929827307,
+              "2030": 855.7656828588042
+            }
+          },
+          "Minimum cash maintained": {
+            "check_key": "cash minimum difference",
+            "pass": true,
+            "values": {
+              "2026": 0.0,
+              "2027": -1.1368683772161603e-13,
+              "2028": -1.1368683772161603e-13,
+              "2029": -1.1368683772161603e-13,
+              "2030": -1.1368683772161603e-13
+            }
+          },
+          "Retained earnings roll-forward": {
+            "check_key": "RE roll-forward difference",
+            "pass": true,
+            "values": {
+              "2026": 0.0,
+              "2027": 0.0,
+              "2028": 0.0,
+              "2029": 0.0,
+              "2030": 0.0
+            }
+          }
+        }
+      },
+      "E6": {
+        "fact": "Endowment allocation and modeled metrics",
+        "status": "VERIFIED",
+        "value": {
+          "annualized_volatility": 0.045803914636823144,
+          "expected_return_gross": 0.06154693010937976,
+          "expected_return_net": 0.06054693010937976,
+          "implementation_cost_bps": 10.0,
+          "reserve_weight": 0.7,
+          "weights": {
+            "AGG": 0.0,
+            "BIL": 0.7,
+            "IEF": 0.0,
+            "VTI": 0.2,
+            "VXUS": 0.1
+          }
+        }
+      },
+      "E7": {
+        "fact": "Endowment mandate checks",
+        "status": "MIXED_PASS_AND_UNVERIFIED",
+        "value": [
+          {
+            "Reason": "Calculated total: 100.00%.",
+            "Rule": "Weights total 100%",
+            "Status": "PASS"
+          },
+          {
+            "Reason": "Lowest direct ETF weight: 0.00%.",
+            "Rule": "No borrowing or short selling",
+            "Status": "PASS"
+          },
+          {
+            "Reason": "Reserve-eligible allocation: 70.00%.",
+            "Rule": "Minimum 4% reserve (BIL)",
+            "Status": "PASS"
+          },
+          {
+            "Reason": "Largest ETF allocation: 70.00%; planning cap: 100.00%.",
+            "Rule": "Long-only planning ETF cap",
+            "Status": "PASS"
+          },
+          {
+            "Reason": "Historical expected return 6.15% less 10.0 bps costs = 6.05%.",
+            "Rule": "6% annual return objective, net of costs",
+            "Status": "PASS"
+          },
+          {
+            "Reason": "The modeled positions are direct long ETF-share weights, not futures, options, swaps, or short positions.",
+            "Rule": "No direct derivatives",
+            "Status": "PASS"
+          },
+          {
+            "Reason": "No source-backed, portfolio-size five-day liquidation evidence is loaded for every active ETF.",
+            "Rule": "At least 85% redeemable within five business days",
+            "Status": "UNVERIFIED"
+          },
+          {
+            "Reason": "No date-available full ETF holdings files and issuer aggregation are loaded for every active ETF.",
+            "Rule": "No more than 10% in a single company issuer",
+            "Status": "UNVERIFIED"
+          },
+          {
+            "Reason": "Direct ETF-share positions are not derivatives, but underlying-fund derivative exposure is not fully source-verified.",
+            "Rule": "No derivatives",
+            "Status": "UNVERIFIED"
+          },
+          {
+            "Reason": "Weighted published fund expense ratio: 0.106%. Historical adjusted-price returns already reflect fund expenses; this rate is disclosed separately and is not subtracted again from those returns.",
+            "Rule": "Fund expense-ratio evidence",
+            "Status": "PASS"
+          },
+          {
+            "Reason": "No prior approved allocation was provided, so one-way turnover cannot be calculated.",
+            "Rule": "Annual rebalancing / 25% turnover threshold",
+            "Status": "UNVERIFIED"
+          }
+        ]
+      },
+      "E8": {
+        "fact": "Scope boundary",
+        "status": "VERIFIED",
+        "value": "ADM valuation is corporate-specific and does not alter ETF weights or represent the ETF portfolio."
+      },
+      "E9": {
+        "fact": "Required limitations",
+        "status": "VERIFIED",
+        "value": "DGS10 is a partial nominal Treasury proxy, not a complete cost-of-capital refresh; historical ETF estimates are not forecasts; negative residual ADM equity is not a literal negative stock price; date-level DGS10 availability is not intraday evidence."
+      }
+    },
+    "packet_version": "phase3-v1"
+  },
+  "financial_decision_date": "2026-10-16",
+  "guard": {
+    "accepted": false,
+    "errors": [
+      "material_tensions contains a numerical claim; render numbers from deterministic evidence instead.",
+      "missing_evidence contains a numerical claim; render numbers from deterministic evidence instead.",
+      "missing_evidence contains a numerical claim; render numbers from deterministic evidence instead.",
+      "missing_evidence contains a numerical claim; render numbers from deterministic evidence instead.",
+      "missing_evidence contains a numerical claim; render numbers from deterministic evidence instead.",
+      "Required limitation missing: not representative."
+    ],
+    "review": null
+  },
+  "human_review_status": "PENDING \u2014 no human acceptance, modification, or rejection recorded",
+  "record_type": "actual_baseline_ai_review",
+  "saved_at_utc": "2026-12-03T15:49:13.726701+00:00"
+}

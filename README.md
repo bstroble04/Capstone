@@ -1,2 +1,66 @@
-# Capstone
-FIN 43900 Integrated Financial Analysis System
+**AI use disclosure:** AI tools assisted with software development, testing, documentation, and guarded evidence-review analysis; the saved artifacts identify live AI output separately from human-approved corrections.
+
+**Student responsibility and educational-use disclosure:** The financial analysis and decisions are the student's own. This FIN 43900 project is educational only, not investment advice, an offer, or a recommendation to buy or sell securities.
+
+# FIN 43900 Capstone - Integrated Financial Analysis System
+
+This Phase 3 application integrates reused Project 1 ADM corporate-finance logic with reused Project 2 scholarship-endowment logic. A verified point-in-time DGS10 record is passed into ADM's CAPM risk-free-rate input; it does not alter ETF weights or make ADM representative of the endowment portfolio. Purdue GenAI Studio is an optional, user-triggered integration and local credentials remain untracked.
+
+Phase 3 adds an optional, load-bearing AI evidence review. Three preserved live responses were rejected by the guard. A separately labeled, AI-assisted corrected evidence review is approved only for limited evidence-review use; it does not authorize financial implementation or complete the committee packet. Deterministic endowment authorization remains **DO NOT AUTHORIZE REBALANCE** while mandate evidence gaps remain unresolved.
+
+## Launch
+
+Use Python 3.13 or later.
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
+
+The default application path requires no API key or network call. It loads the committed ALFRED DGS10 snapshot for October 16, 2026 and executes the copied financial engines. An optional, clearly labeled user-initiated retrieval control is separate from this baseline and does not overwrite it.
+
+## Validate
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+This includes retained Project 2 regression tests, retained Project 1 permitted validation, and Capstone handoff/quarantine tests. It does not execute, design, or modify the Capstone Locked Changed-Input experiment.
+
+## AI evidence artifacts
+
+Saved artifacts under `outputs/ai_review/` preserve the three live Purdue GenAI Studio interactions, their guard outcomes, revalidations, and the separately labeled finalized corrected review. The Streamlit **Generative AI Evidence Review** tab loads and revalidates saved artifacts; it displays correction history and limited approval status without treating either as financial implementation authority. See [AI validation and use record](docs/validation-and-ai-use.md).
+
+To regenerate the committed machine-readable baseline without contacting any API:
+
+```powershell
+python scripts\generate_baseline_output.py
+```
+
+The visible result is [phase2_baseline.json](outputs/phase2_baseline.json). See [Phase 2 validation](docs/phase2-validation.md) for actual command results and limitations.
+
+## Optional Purdue GenAI Studio setup
+
+The deterministic baseline does not require credentials. To enable a live, user-triggered evidence review locally, copy `.env.example` to a local `.env` file or set these PowerShell environment variables for the current session only:
+
+```powershell
+$env:GENAI_API_KEY = "your-local-key"
+$env:PURDUE_GENAI_MODEL = "an-ID-returned-by-your-account-model-list"
+$env:PURDUE_GENAI_BACKEND = "vllm"
+```
+
+Obtain the key in GenAI Studio **Settings → Account → API Keys**. Use `GET https://genai.rcac.purdue.edu/api/models` with your own key to select a model ID available to your account; do not guess or hard-code an ID. Set the backend to `vllm` or `ollama` according to that model's RCAC hosted-model documentation. The app sends one non-streaming request only after **Request AI evidence review** is clicked. See [validation-and-ai-use.md](docs/validation-and-ai-use.md).
+
+## Repository map
+
+- `src/corporate/` — Project 1 ADM model plus package-import adaptation.
+- `src/investment/` — Project 2 endowment engine, DGS10 logic, and source-derived modules.
+- `src/integration/` — shared DGS10 evidence, ADM CAPM adapter, and deterministic integration engine.
+- `data/` — committed Project 2 prices and DGS10 provenance snapshots.
+- `tests/` — retained and new ordinary unit/integration tests.
+- `docs/` — decision-date, reuse, and source-documentation records.
+
+See [reuse-and-lineage.md](docs/reuse-and-lineage.md) and [decision-date-and-data-boundary.md](docs/decision-date-and-data-boundary.md).

@@ -1,0 +1,20 @@
+{
+  "committee_packet_complete": false,
+  "human_review_status": "PENDING \u2014 no human acceptance, modification, or rejection recorded",
+  "live_ai_request_made": false,
+  "record_type": "phase3g_revalidation_of_preserved_phase3f_response",
+  "revised_guard": {
+    "accepted": false,
+    "errors": [
+      "material_tensions contains a prohibited free-text numerical value; cite deterministic evidence instead (format violation, not a factual finding).",
+      "potential_reversal_triggers contains a prohibited free-text numerical value; cite deterministic evidence instead (format violation, not a factual finding).",
+      "potential_reversal_triggers contains a prohibited free-text numerical value; cite deterministic evidence instead (format violation, not a factual finding).",
+      "Required limitation missing: date-level DGS10 availability is not intraday evidence.",
+      "Governance threshold cannot determine ADM full cost-of-capital refresh; flag for human review."
+    ],
+    "review": null
+  },
+  "saved_at_utc": "2026-12-08T18:52:27.406405+00:00",
+  "source_artifact": "outputs/ai_review/final_review_20261208T162747Z.json",
+  "source_artifact_sha256": "5503fc1bf2ddea4d586350dfa6da7bafa714c17ff376e86164095d6c57276999"
+}

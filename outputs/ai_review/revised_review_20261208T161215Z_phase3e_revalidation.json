@@ -1,0 +1,29 @@
+{
+  "committee_packet_complete": false,
+  "human_review_status": "PENDING \u2014 no human acceptance, modification, or rejection recorded",
+  "live_ai_request_made": false,
+  "record_type": "phase3e_revalidation_of_preserved_phase3d_response",
+  "revised_guard": {
+    "accepted": false,
+    "errors": [
+      "A verified fact citing E7 must describe its mixed PASS/UNVERIFIED status, not certify mandate requirements.",
+      "material_tensions contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "qualitative_risks contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "qualitative_risks contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "qualitative_risks contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "qualitative_risks contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "qualitative_risks contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "E9 provides model limitations and role boundaries, not an investment policy.",
+      "qualitative_risks contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "qualitative_risks contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "qualitative_risks contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "unsupported_assumptions contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "unsupported_assumptions contains an unsupported numerical claim; render values from deterministic evidence instead.",
+      "Required limitation missing: returns are not guarantees."
+    ],
+    "review": null
+  },
+  "saved_at_utc": "2026-12-08T16:21:42.020857+00:00",
+  "source_artifact": "outputs/ai_review/revised_review_20261208T161215Z.json",
+  "source_artifact_sha256": "be69f2f69799df72a371489fd75de52251b5b78a1e9695715b34bf5330492dbe"
+}

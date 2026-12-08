@@ -1,0 +1,231 @@
+{
+  "committee_packet_complete": false,
+  "human_decision_note": "The student recorded MODIFY only for the governance-threshold claim; this is not approval of the original response.",
+  "live_ai_request_made": false,
+  "original_interaction_date_utc": "2026-12-03T15:49:13.642789+00:00",
+  "original_model": "gpt-oss:120b",
+  "record_type": "phase3c_revalidation_of_preserved_actual_response",
+  "revised_evidence_packet": {
+    "evidence": {
+      "E1": {
+        "fact": "Unified decision date",
+        "status": "VERIFIED",
+        "value": "2026-10-16"
+      },
+      "E2": {
+        "fact": "DGS10 evidence",
+        "status": "AVAILABLE WITH DATE-LEVEL LIMITATION",
+        "value": {
+          "observation_date": "2026-10-15",
+          "units": "percent per annum",
+          "value_percent": 5.1,
+          "verification_status": "AVAILABLE WITH DATE-LEVEL LIMITATION",
+          "vintage_date": "2026-10-16"
+        }
+      },
+      "E3": {
+        "fact": "Endowment DGS10 governance",
+        "status": "VERIFIED",
+        "value": {
+          "governance_decision": "COMMITTEE REVIEW REQUIRED",
+          "governance_threshold_percent": 5.0
+        }
+      },
+      "E4": {
+        "fact": "ADM original and integrated CAPM/WACC/DCF",
+        "status": "VERIFIED",
+        "value": {
+          "integrated": {
+            "cost_of_equity": 0.07625399999999999,
+            "enterprise_value": 6810.2793719464735,
+            "equity_value_per_share": -1.7566818009409264,
+            "risk_free_rate": 0.051,
+            "wacc": 0.06977922539765581
+          },
+          "original": {
+            "cost_of_equity": 0.072754,
+            "enterprise_value": 7299.89786373014,
+            "equity_value_per_share": -0.7408758013897496,
+            "risk_free_rate": 0.0475,
+            "wacc": 0.06689404078802966
+          }
+        }
+      },
+      "E5": {
+        "fact": "ADM accounting and financing validations",
+        "status": "VERIFIED",
+        "value": {
+          "Balance sheet balances": {
+            "check_key": "BS gap",
+            "pass": true,
+            "values": {
+              "2026": 0.0,
+              "2027": 0.0,
+              "2028": 7.275957614183426e-12,
+              "2029": 7.275957614183426e-12,
+              "2030": 7.275957614183426e-12
+            }
+          },
+          "Cash reconciles to balance sheet": {
+            "check_key": "CF-to-BS cash difference",
+            "pass": true,
+            "values": {
+              "2026": 0.0,
+              "2027": 0.0,
+              "2028": 0.0,
+              "2029": 0.0,
+              "2030": 0.0
+            }
+          },
+          "Debt roll-forward": {
+            "check_key": "debt roll-forward difference",
+            "pass": true,
+            "values": {
+              "2026": 0.0,
+              "2027": 0.0,
+              "2028": 0.0,
+              "2029": 0.0,
+              "2030": 0.0
+            }
+          },
+          "Liquidity facility within limit": {
+            "check_key": "facility limit difference",
+            "pass": true,
+            "values": {
+              "2026": 5289.491676481243,
+              "2027": 4186.3695567787045,
+              "2028": 3079.6612617070878,
+              "2029": 1969.4227929827307,
+              "2030": 855.7656828588042
+            }
+          },
+          "Minimum cash maintained": {
+            "check_key": "cash minimum difference",
+            "pass": true,
+            "values": {
+              "2026": 0.0,
+              "2027": -1.1368683772161603e-13,
+              "2028": -1.1368683772161603e-13,
+              "2029": -1.1368683772161603e-13,
+              "2030": -1.1368683772161603e-13
+            }
+          },
+          "Retained earnings roll-forward": {
+            "check_key": "RE roll-forward difference",
+            "pass": true,
+            "values": {
+              "2026": 0.0,
+              "2027": 0.0,
+              "2028": 0.0,
+              "2029": 0.0,
+              "2030": 0.0
+            }
+          }
+        }
+      },
+      "E6": {
+        "fact": "Endowment allocation and modeled metrics",
+        "status": "VERIFIED",
+        "value": {
+          "annualized_volatility": 0.045803914636823144,
+          "expected_return_gross": 0.06154693010937976,
+          "expected_return_net": 0.06054693010937976,
+          "implementation_cost_bps": 10.0,
+          "reserve_weight": 0.7,
+          "weights": {
+            "AGG": 0.0,
+            "BIL": 0.7,
+            "IEF": 0.0,
+            "VTI": 0.2,
+            "VXUS": 0.1
+          }
+        }
+      },
+      "E7": {
+        "fact": "Endowment mandate checks",
+        "status": "MIXED_PASS_AND_UNVERIFIED",
+        "value": [
+          {
+            "Reason": "Calculated total: 100.00%.",
+            "Rule": "Weights total 100%",
+            "Status": "PASS"
+          },
+          {
+            "Reason": "Lowest direct ETF weight: 0.00%.",
+            "Rule": "No borrowing or short selling",
+            "Status": "PASS"
+          },
+          {
+            "Reason": "Reserve-eligible allocation: 70.00%.",
+            "Rule": "Minimum 4% reserve (BIL)",
+            "Status": "PASS"
+          },
+          {
+            "Reason": "Largest ETF allocation: 70.00%; planning cap: 100.00%.",
+            "Rule": "Long-only planning ETF cap",
+            "Status": "PASS"
+          },
+          {
+            "Reason": "Historical expected return 6.15% less 10.0 bps costs = 6.05%.",
+            "Rule": "6% annual return objective, net of costs",
+            "Status": "PASS"
+          },
+          {
+            "Reason": "The modeled positions are direct long ETF-share weights, not futures, options, swaps, or short positions.",
+            "Rule": "No direct derivatives",
+            "Status": "PASS"
+          },
+          {
+            "Reason": "No source-backed, portfolio-size five-day liquidation evidence is loaded for every active ETF.",
+            "Rule": "At least 85% redeemable within five business days",
+            "Status": "UNVERIFIED"
+          },
+          {
+            "Reason": "No date-available full ETF holdings files and issuer aggregation are loaded for every active ETF.",
+            "Rule": "No more than 10% in a single company issuer",
+            "Status": "UNVERIFIED"
+          },
+          {
+            "Reason": "Direct ETF-share positions are not derivatives, but underlying-fund derivative exposure is not fully source-verified.",
+            "Rule": "No derivatives",
+            "Status": "UNVERIFIED"
+          },
+          {
+            "Reason": "Weighted published fund expense ratio: 0.106%. Historical adjusted-price returns already reflect fund expenses; this rate is disclosed separately and is not subtracted again from those returns.",
+            "Rule": "Fund expense-ratio evidence",
+            "Status": "PASS"
+          },
+          {
+            "Reason": "No prior approved allocation was provided, so one-way turnover cannot be calculated.",
+            "Rule": "Annual rebalancing / 25% turnover threshold",
+            "Status": "UNVERIFIED"
+          }
+        ]
+      },
+      "E8": {
+        "fact": "Scope boundary",
+        "status": "VERIFIED",
+        "value": "ADM valuation is corporate-specific and does not alter ETF weights or represent the ETF portfolio."
+      },
+      "E9": {
+        "fact": "Required limitations and DGS10 role boundary",
+        "status": "VERIFIED",
+        "value": "For ADM, DGS10 is a nominal Treasury proxy used only to update the CAPM risk-free rate, cost of equity, WACC, and DCF valuation. For the endowment, DGS10 is compared with the governance threshold only to determine whether committee review is required. The endowment governance threshold does not determine whether ADM requires a full cost-of-capital refresh. Historical ETF estimates are not forecasts; negative residual ADM equity is not a literal negative stock price; date-level DGS10 availability is not intraday evidence."
+      }
+    },
+    "packet_version": "phase3c-v1"
+  },
+  "revised_guard": {
+    "accepted": false,
+    "errors": [
+      "Required ADM/ETF scope acknowledgment is missing or incomplete.",
+      "Required UNVERIFIED mandate topics missing: turnover.",
+      "Required financing limitation missing: passing validations do not eliminate risk and facility headroom declines.",
+      "Governance threshold cannot determine ADM full cost-of-capital refresh; flag for human review."
+    ],
+    "review": null
+  },
+  "saved_at_utc": "2026-12-08T16:07:33.134077+00:00",
+  "source_artifact": "outputs/ai_review/baseline_review_20261203T154913Z.json",
+  "source_artifact_sha256": "eee3fd6221bd3a3ffec970316855c190a8bf17c991e69defecd81db8f7eb452e"
+}
