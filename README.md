@@ -83,6 +83,15 @@ Obtain the key in GenAI Studio **Settings → Account → API Keys**. Use `GET h
 - [Original live AI review](outputs/ai_review/baseline_review_20261203T154913Z.json), [revised live AI review](outputs/ai_review/revised_review_20261208T161215Z.json), [final live AI review](outputs/ai_review/final_review_20261208T162747Z.json), and [finalized corrected review](outputs/ai_review/finalized_correction_20261208T190042Z.json)
 - [AI-assisted launch post personally reviewed and approved for course submission](docs/launch-post.md)
 
+## Final submission materials
+
+- [Submission manifest](docs/submission-manifest.md)
+- Videos: [How I Built It With AI](https://youtu.be/V_A0S8HMiwQ), [Technical Overview](https://youtu.be/tqOSM4q6nLg), and [Committee Presentation](https://youtu.be/Fpw7CRbCKPU)
+- Transcripts: [Video 1](docs/transcripts/video-1-transcript.md), [Video 2](docs/transcripts/video-2-transcript.md), and [Video 3](docs/transcripts/video-3-transcript.md)
+- [Decision memo](docs/decision-memo.md), [AI validation and use](docs/validation-and-ai-use.md), and [launch post](docs/launch-post.md)
+
+The videos are complete submission materials. The listed Teams recording durations are transcribed from their source files; YouTube playback duration, visibility, and captions are not independently verified here.
+
 Remaining limitations include unresolved mandate evidence, date-level rather than intraday Treasury availability, model sensitivity, non-guaranteed historical return estimates, and the need for sustained human oversight of AI qualitative reasoning. The completed cold run was Codex-assisted, not independent third-party validation.
 
 ## Repository map
